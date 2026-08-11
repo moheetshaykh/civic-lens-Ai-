@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CivicLens - Statistical & Analytics Dashboard</title>
+<meta name="description" content="Deep statistical analysis of municipal complaint resolution metrics, IQR outlier detection, and volume trends."/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary-fixed-dim":"#89ceff","surface-container-lowest":"#ffffff","surface-container-high":"#e2e7ff","tertiary-container":"#bc4800","error":"#ba1a1a","outline":"#737686","surface-container":"#eaedff","surface-container-low":"#f2f3ff","primary-fixed-dim":"#b4c5ff","primary-container":"#2563eb","secondary":"#006591","primary":"#004ac6","secondary-fixed":"#c9e6ff","background":"#faf8ff","secondary-container":"#39b8fd","outline-variant":"#c3c6d7","on-background":"#131b2e","surface":"#faf8ff","on-surface":"#131b2e","surface-bright":"#faf8ff","on-surface-variant":"#434655","primary-fixed":"#dbe1ff","surface-tint":"#0053db"},"spacing":{"gutter":"24px","stack-md":"16px","stack-lg":"32px","stack-sm":"8px","margin":"32px","container-max":"1280px"},"fontFamily":{"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-md":["Inter"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"]}}}}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+.stat-card { transition: all 0.2s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+.bar-fill { transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+
+#header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 4px;
+  background: linear-gradient(180deg, #fafbff 0%, #f4f6ff 100%);
+  border: 1px solid #dae2fd;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.06);
+}
+#header-actions .header-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+#header-actions .header-action:active { transform: scale(0.98); }
+#header-actions .header-action .material-symbols-outlined {
+  font-size: 17px;
+  line-height: 1;
+  font-variation-settings: 'FILL' 0, 'wght' 500;
+}
+#header-actions .header-action--track {
+  color: #434655;
+  background: #ffffff;
+  border: 1px solid #c3c6d7;
+  text-decoration: none;
+}
+#header-actions .header-action--track:hover {
+  color: #004ac6;
+  background: #ffffff;
+  border-color: #b4c5ff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.1);
+}
+#header-actions .header-user-badge {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  max-width: 160px;
+  padding: 0 12px 0 4px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #004ac6;
+  background: #ffffff;
+  border: 1px solid #b4c5ff;
+  box-shadow: inset 0 0 0 1px rgba(180, 197, 255, 0.35);
+}
+#header-actions .header-user-badge.is-visible { display: inline-flex; }
+#header-actions .header-user-badge .user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #2563eb 0%, #004ac6 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#header-actions .header-user-badge .user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#header-actions .header-action--logout {
+  color: #ba1a1a;
+  background: #ffffff;
+  border: 1px solid #ffcaca;
+}
+#header-actions .header-action--logout:hover {
+  background: #fff5f5;
+  border-color: #ba1a1a;
+  box-shadow: 0 2px 6px rgba(186, 26, 26, 0.12);
+}
+</style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 w-full z-50 bg-white border-b border-slate-200 shadow-sm">
+  <div class="flex justify-between items-center px-6 h-14 max-w-[1680px] mx-auto">
+    <div class="flex items-center gap-4">
+      <button class="lg:hidden p-2 rounded-lg hover:bg-slate-100" onclick="document.getElementById('mob-nav').classList.toggle('hidden')">
+        <span class="material-symbols-outlined text-slate-700">menu</span>
+      </button>
+      <a href="/analytics" class="text-xl font-bold text-blue-700" style="font-family:'Plus Jakarta Sans',sans-serif">CivicLens AI</a>
+      <nav class="hidden lg:flex items-center gap-1 ml-4">
+        <a href="/admin" class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100">Dashboard</a>
+        <a href="/" class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100">Complaints</a>
+        <a href="/analytics" class="px-3 py-2 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50">Analytics</a>
+      </nav>
+    </div>
+    <div id="header-actions">
+      <a href="/track" class="header-action header-action--track" title="Track Ticket">
+        <span class="material-symbols-outlined">confirmation_number</span>
+        <span class="hidden md:inline">Track Ticket</span>
+      </a>
+      <span id="user-badge" class="header-user-badge" title="Signed in user">
+        <span class="user-avatar" id="user-avatar">?</span>
+        <span class="user-name"></span>
+      </span>
+      <button type="button" onclick="doLogout()" class="header-action header-action--logout" title="Sign Out">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="hidden sm:inline">Sign Out</span>
+      </button>
+    </div>
+  </div>
+  <div id="mob-nav" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 shadow-lg space-y-1">
+    <a href="/admin" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">dashboard_customize</span>Dashboard</a>
+    <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">edit_note</span>Complaints</a>
+    <a href="/analytics" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50"><span class="material-symbols-outlined">leaderboard</span>Analytics</a>
+    <a href="/track" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">history</span>Track Ticket</a>
+  </div>
+</header>
+
+<div class="flex h-[calc(100vh-56px)]">
+  <!-- SideNavBar -->
+  <aside class="hidden lg:flex flex-col fixed left-0 top-14 h-[calc(100vh-56px)] w-[280px] p-stack-md z-40 bg-white border-r border-slate-200">
+    <div class="flex items-center gap-stack-md mb-margin">
+      <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">C</div>
+      <div><div class="font-headline-sm text-headline-sm font-bold text-slate-800">CivicLens Admin</div><div class="font-body-sm text-body-sm text-slate-500">Municipal Division</div></div>
+    </div>
+    <a href="/" class="w-full bg-blue-600 text-white font-label-md text-label-md py-3 rounded-lg mb-stack-lg shadow-sm hover:opacity-90 transition flex justify-center items-center gap-2">
+      <span class="material-symbols-outlined">add</span> New Report
+    </a>
+    <nav class="flex-1 flex flex-col gap-2">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition-all duration-150 font-medium" href="/"><span class="material-symbols-outlined">edit_note</span>Portal</a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition-all duration-150 font-medium" href="/track"><span class="material-symbols-outlined">history</span>History</a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition-all duration-150 font-medium" href="/admin"><span class="material-symbols-outlined">dashboard_customize</span>Command Center</a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-100 text-blue-700 font-semibold transition-all duration-150" href="/analytics"><span class="material-symbols-outlined">leaderboard</span>Analytics</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content Canvas -->
+  <main class="flex-1 lg:ml-[280px] p-6 overflow-y-auto w-full max-w-container-max mx-auto bg-slate-50">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+      <div>
+        <h1 class="font-headline-lg text-headline-lg text-slate-800">Statistical & Analytics Dashboard</h1>
+        <p class="font-body-md text-body-md text-slate-500 mt-1">Deep dive into municipal resolution metrics and distribution.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex bg-white border border-slate-200 rounded-lg p-1 shadow-sm" id="time-filter-group">
+          <button onclick="loadAnalytics(7, this)" id="btn-7" class="px-4 py-1.5 rounded-md font-label-sm text-label-sm text-slate-600 hover:bg-slate-100 transition-all duration-150">Last 7 Days</button>
+          <button onclick="loadAnalytics(30, this)" id="btn-30" class="px-4 py-1.5 rounded-md font-label-sm text-label-sm bg-blue-600 text-white shadow-sm font-bold transition-all duration-150">Last 30 Days</button>
+          <button onclick="loadAnalytics(365, this)" id="btn-365" class="px-4 py-1.5 rounded-md font-label-sm text-label-sm text-slate-600 hover:bg-slate-100 transition-all duration-150">YTD</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bento Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- 1. Resolution Time Metrics -->
+      <div class="stat-card bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all p-6 flex flex-col">
+        <div class="border-b border-slate-200/80 pb-4 mb-6 flex justify-between items-center">
+          <h2 class="font-headline-sm text-headline-sm text-slate-800 flex items-center gap-2">
+            <span class="material-symbols-outlined text-blue-500">timer</span> Resolution Time Metrics
+          </h2>
+        </div>
+        <div id="res-stats-grid" class="grid grid-cols-2 gap-4 flex-1">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-1 hover:shadow-md transition-all">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Mean</span>
+            <span id="stat-mean" class="text-3xl font-bold text-slate-800 mt-1">—</span>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-1 hover:shadow-md transition-all">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Median</span>
+            <span id="stat-median" class="text-3xl font-bold text-slate-800 mt-1">—</span>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-1 hover:shadow-md transition-all">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">StdDev</span>
+            <span id="stat-stddev" class="text-3xl font-bold text-slate-800 mt-1">—</span>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col gap-1 hover:shadow-md transition-all">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Variance</span>
+            <span id="stat-variance" class="text-3xl font-bold text-slate-800 mt-1">—</span>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-200/80 grid grid-cols-3 gap-2">
+          <div class="text-center"><p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Q1</p><p id="stat-q1" class="text-lg font-bold text-slate-800">—</p></div>
+          <div class="text-center"><p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Q3</p><p id="stat-q3" class="text-lg font-bold text-slate-800">—</p></div>
+          <div class="text-center"><p class="text-xs font-medium text-slate-500 uppercase tracking-wider">IQR</p><p id="stat-iqr" class="text-lg font-bold text-slate-800">—</p></div>
+        </div>
+      </div>
+
+      <!-- 2. Category Frequency Distribution -->
+      <div class="stat-card bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all p-6 flex flex-col">
+        <div class="border-b border-slate-200/80 pb-4 mb-6">
+          <h2 class="font-headline-sm text-headline-sm text-slate-800 flex items-center gap-2">
+            <span class="material-symbols-outlined text-indigo-500">bar_chart</span> Category Frequency
+          </h2>
+        </div>
+        <div id="category-freq" class="flex-1 flex flex-col justify-center gap-4">
+          <div class="text-slate-500 text-center font-body-sm">Loading…</div>
+        </div>
+      </div>
+
+      <!-- 3. IQR Outlier Detection -->
+      <div class="stat-card bg-gradient-to-br from-red-50 to-orange-50/40 border border-red-200 rounded-2xl p-5 shadow-sm flex flex-col hover:shadow-md transition-all">
+        <div class="border-b border-red-200 pb-4 mb-6">
+          <h2 class="font-headline-sm text-headline-sm text-red-800 flex items-center gap-2">
+            <span class="material-symbols-outlined text-red-600">warning</span> IQR Outlier Detection
+          </h2>
+        </div>
+        <div class="flex-1 flex flex-col justify-between">
+          <div>
+            <p id="outlier-headline" class="font-body-md text-body-md text-red-900 font-medium mb-2">Loading outlier data…</p>
+            <p id="outlier-fence" class="font-body-sm text-body-sm text-red-800 opacity-80 font-mono bg-red-100 inline-block px-2 py-1 rounded">Threshold: (Q3 + 1.5 × IQR)</p>
+          </div>
+          <div id="outlier-list" class="mt-4 flex flex-col gap-2 max-h-48 overflow-y-auto"></div>
+          <div class="mt-6">
+            <a href="/admin?status=Open" class="w-full bg-red-600 text-white font-label-md text-label-md py-2.5 rounded-lg shadow-sm hover:bg-red-700 transition-colors flex justify-center items-center gap-2 block text-center">
+              <span class="material-symbols-outlined text-[18px]">policy</span> Inspect Delayed Tickets
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Volume Trend -->
+      <div class="stat-card bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all p-6 flex flex-col">
+        <div class="border-b border-slate-200/80 pb-4 mb-6 flex justify-between items-center">
+          <h2 class="font-headline-sm text-headline-sm text-slate-800 flex items-center gap-2">
+            <span class="material-symbols-outlined text-blue-600">show_chart</span> Ticket Volume Trends
+          </h2>
+          <span id="trend-period-label" class="text-xs font-medium text-slate-500 uppercase tracking-wider bg-slate-100 px-2 py-1 rounded">7-Day Moving Avg</span>
+        </div>
+        <div class="flex-1 relative rounded-xl overflow-hidden bg-slate-50 border border-slate-200 p-4 min-h-[180px] flex items-end">
+          <canvas id="trend-chart" style="width:100%;max-height:200px;"></canvas>
+          <div id="trend-placeholder" class="absolute inset-0 flex items-center justify-center text-slate-500 font-body-sm">Loading trend data…</div>
+        </div>
+        <!-- Priority Distribution -->
+        <div class="mt-6 pt-4 border-t border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-4">Priority Distribution</p>
+          <div id="priority-dist" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+async function loadAnalytics(days=30, btnEl=null) {
+  // Update time filter button styling
+  const btns = document.querySelectorAll('#time-filter-group button');
+  btns.forEach(b => {
+    b.className = 'px-4 py-1.5 rounded-md font-label-sm text-label-sm text-slate-600 hover:bg-slate-100 transition-all duration-150';
+  });
+  const activeBtn = btnEl || document.getElementById(`btn-${days}`) || document.getElementById('btn-30');
+  if (activeBtn) {
+    activeBtn.className = 'px-4 py-1.5 rounded-md font-label-sm text-label-sm bg-blue-600 text-white shadow-sm font-bold transition-all duration-150';
+  }
+
+  // Fetch full summary with days param
+  const data = await fetch(`/api/analytics/summary?days=${days}`).then(r=>r.json()).catch(()=>null);
+  if (!data) return;
+
+  // Resolution Stats
+  const rs = data.resolution_stats;
+  if (rs) {
+    document.getElementById('stat-mean').textContent    = rs.mean_hours.toFixed(1)+'h';
+    document.getElementById('stat-median').textContent  = rs.median_hours.toFixed(1)+'h';
+    document.getElementById('stat-stddev').textContent  = '±'+rs.std_dev_hours.toFixed(1)+'h';
+    document.getElementById('stat-variance').textContent= rs.variance_hours.toFixed(2);
+    document.getElementById('stat-q1').textContent      = rs.q1_hours.toFixed(1)+'h';
+    document.getElementById('stat-q3').textContent      = rs.q3_hours.toFixed(1)+'h';
+    document.getElementById('stat-iqr').textContent     = rs.iqr_hours.toFixed(1)+'h';
+  } else {
+    ['stat-mean','stat-median','stat-stddev','stat-variance','stat-q1','stat-q3','stat-iqr'].forEach(id=>document.getElementById(id).textContent='N/A');
+  }
+
+  // Category Frequency
+  const catEl = document.getElementById('category-freq');
+  const COLORS = ['bg-blue-500', 'bg-indigo-500', 'bg-violet-500', 'bg-cyan-500', 'bg-emerald-500'];
+  const TEXT_COLORS = ['text-blue-700', 'text-indigo-700', 'text-violet-700', 'text-cyan-700', 'text-emerald-700'];
+  
+  if (data.category_frequency && data.category_frequency.length) {
+    catEl.innerHTML = data.category_frequency.map((f,i) => `
+      <div>
+        <div class="flex justify-between font-label-sm text-label-sm mb-1">
+          <span class="text-slate-800 font-medium">${f.category}</span>
+          <span class="${TEXT_COLORS[i%5]} font-bold">${f.percentage}%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div class="${COLORS[i%5]} h-2 rounded-full bar-fill transition-all duration-500 ease-out" style="width:${f.percentage}%"></div>
+        </div>
+      </div>`).join('');
+  }
+
+  // IQR Outliers
+  const or = data.outlier_report;
+  document.getElementById('outlier-headline').textContent = `[!] ${or.outlier_count} Outlier Ticket${or.outlier_count!==1?'s':''} Exceed Upper Fence`;
+  document.getElementById('outlier-fence').textContent = `Threshold: Q3(${or.q3_hours.toFixed(1)}h) + 1.5×IQR(${or.iqr_hours.toFixed(1)}h) = ${or.upper_fence_hours.toFixed(1)}h`;
+  if (or.outliers && or.outliers.length) {
+    document.getElementById('outlier-list').innerHTML = or.outliers.slice(0,5).map(o=>`
+      <div class="bg-red-100/50 rounded-lg p-2 flex justify-between items-center">
+        <span class="text-sm text-red-800 font-bold">${o.ticket_number}</span>
+        <span class="text-sm text-red-900">${o.resolution_time_hours.toFixed(1)}h — ${o.category||'—'}</span>
+      </div>`).join('');
+  }
+
+  // Volume Trend (simple CSS bar chart)
+  const trend = data.volume_trend;
+  if (trend && trend.length) {
+    document.getElementById('trend-placeholder').style.display='none';
+    const canvas = document.getElementById('trend-chart');
+    const ctx    = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth * 2;
+    canvas.height= 320;
+    const maxCount = Math.max(...trend.map(p=>p.count), 1);
+    const w = canvas.width;
+    const h = canvas.height - 40;
+    const step = w / trend.length;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Bar chart
+    trend.forEach((p,i) => {
+      const barH = (p.count / maxCount) * h;
+      ctx.fillStyle = 'rgba(37,99,235,0.15)';
+      ctx.fillRect(i*step+4, h-barH, step-8, barH);
+    });
+
+    // Moving avg line
+    ctx.beginPath();
+    ctx.strokeStyle='#2563eb';
+    ctx.lineWidth=3;
+    trend.forEach((p,i) => {
+      const x= i*step + step/2;
+      const y= h - (p.moving_avg/maxCount)*h;
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+
+    // X labels — show every 5th
+    ctx.fillStyle='#64748b';
+    ctx.font='18px Inter';
+    trend.forEach((p,i) => {
+      if (i%5===0) {
+        ctx.fillText(p.date.slice(5), i*step, h+30);
+      }
+    });
+  }
+
+  // Priority Distribution
+  const pd = data.priority_distribution;
+  const PRI_STYLES={
+    Critical: 'bg-red-100 text-red-700 border-red-200',
+    High: 'bg-orange-100 text-orange-700 border-orange-200',
+    Medium: 'bg-amber-100 text-amber-700 border-amber-200',
+    Low: 'bg-emerald-100 text-emerald-700 border-emerald-200'
+  };
+  document.getElementById('priority-dist').innerHTML=Object.entries(pd).map(([k,v])=>
+    `<span class="${PRI_STYLES[k]||'bg-slate-100 text-slate-700 border-slate-200'} px-4 py-1.5 rounded-full text-sm font-semibold border">${k}: ${v}</span>`).join('');
+}
+
+loadAnalytics(30);
+</script>
+<script>
+async function doLogout(){await fetch('/api/auth/logout',{method:'POST',credentials:'include'});window.location.href='/login';}
+(async function loadUser(){try{const r=await fetch('/api/auth/me',{credentials:'include'});if(r.ok){const u=await r.json();const badge=document.getElementById('user-badge');const displayName=u.name||u.username||'User';if(badge){const nameEl=badge.querySelector('.user-name');const avatarEl=document.getElementById('user-avatar');const role=u.role||'';const label=role&&role.toLowerCase()!==String(displayName).toLowerCase()?`${displayName} · ${role}`:displayName;if(nameEl)nameEl.textContent=label;if(avatarEl)avatarEl.textContent=displayName.charAt(0).toUpperCase();badge.classList.add('is-visible');}}}catch(e){}})();
+</script>
+</body></html>

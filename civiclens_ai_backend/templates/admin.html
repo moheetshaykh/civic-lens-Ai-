@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CivicLens AI Portal - Municipal Admin Command Center</title>
+<meta name="description" content="Admin command center for municipal operators to manage, assign and resolve civic complaints."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary-fixed-dim":"#89ceff","surface-container-lowest":"#ffffff","inverse-surface":"#283044","on-primary-container":"#eeefff","surface-container-high":"#e2e7ff","tertiary-container":"#bc4800","surface-container-highest":"#dae2fd","on-secondary-container":"#004666","error":"#ba1a1a","outline":"#737686","surface-container":"#eaedff","surface-container-low":"#f2f3ff","tertiary":"#943700","primary-fixed-dim":"#b4c5ff","tertiary-fixed":"#ffdbcd","primary-container":"#2563eb","secondary":"#006591","tertiary-fixed-dim":"#ffb596","on-error-container":"#93000a","primary":"#004ac6","secondary-fixed":"#c9e6ff","on-primary":"#ffffff","background":"#faf8ff","error-container":"#ffdad6","secondary-container":"#39b8fd","outline-variant":"#c3c6d7","inverse-primary":"#b4c5ff","on-background":"#131b2e","surface":"#faf8ff","surface-variant":"#dae2fd","on-surface":"#131b2e","surface-bright":"#faf8ff","on-surface-variant":"#434655","primary-fixed":"#dbe1ff","surface-tint":"#0053db"},"spacing":{"gutter":"24px","stack-md":"16px","stack-lg":"32px","stack-sm":"8px","margin":"32px","container-max":"1280px","unit":"4px"},"fontFamily":{"body-md":["Inter"],"body-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-md":["Inter"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"]}}}}
+</script>
+<style>
+  .priority-critical{border-left:4px solid #ba1a1a;}
+  .priority-high{border-left:4px solid #bc4800;}
+  .priority-medium{border-left:4px solid #006591;}
+  .priority-low{border-left:4px solid #737686;}
+  #detail-panel{transition:opacity 0.2s;}
+  
+  .queue-item { transition: all 0.15s ease; }
+  .queue-item:hover { background: #f0f7ff; transform: translateX(2px); }
+  .queue-item.selected { background: #eff6ff; border-left: 3px solid #2563eb; }
+  .detail-section { animation: fadeSlideIn 0.2s ease; }
+  @keyframes fadeSlideIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+
+  #kpi-bar .kpi-card {
+    min-height: 92px;
+    align-items: center;
+  }
+  #kpi-bar .kpi-label {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  #kpi-bar .kpi-value {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  #kpi-bar .kpi-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+  }
+  #kpi-bar .kpi-icon .material-symbols-outlined {
+    font-size: 24px;
+    font-variation-settings: 'FILL' 0, 'wght' 500;
+  }
+
+  #header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 4px;
+    background: linear-gradient(180deg, #fafbff 0%, #f4f6ff 100%);
+    border: 1px solid #dae2fd;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.06);
+  }
+  #header-actions .header-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  #header-actions .header-action:active {
+    transform: scale(0.98);
+  }
+  #header-actions .header-action .material-symbols-outlined {
+    font-size: 17px;
+    line-height: 1;
+    font-variation-settings: 'FILL' 0, 'wght' 500;
+  }
+  #header-actions .header-action--track {
+    color: #434655;
+    background: #ffffff;
+    border: 1px solid #c3c6d7;
+    text-decoration: none;
+  }
+  #header-actions .header-action--track:hover {
+    color: #004ac6;
+    background: #ffffff;
+    border-color: #b4c5ff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.1);
+  }
+  #header-actions .header-user-badge {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    max-width: 160px;
+    padding: 0 12px 0 4px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #004ac6;
+    background: #ffffff;
+    border: 1px solid #b4c5ff;
+    box-shadow: inset 0 0 0 1px rgba(180, 197, 255, 0.35);
+  }
+  #header-actions .header-user-badge.is-visible {
+    display: inline-flex;
+  }
+  #header-actions .header-user-badge .user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #2563eb 0%, #004ac6 100%);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+  #header-actions .header-user-badge .user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #header-actions .header-action--logout {
+    color: #ba1a1a;
+    background: #ffffff;
+    border: 1px solid #ffcaca;
+  }
+  #header-actions .header-action--logout:hover {
+    background: #fff5f5;
+    border-color: #ba1a1a;
+    box-shadow: 0 2px 6px rgba(186, 26, 26, 0.12);
+  }
+
+  #top-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  #top-header .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 56px;
+    padding: 0 24px;
+    width: 100%;
+    max-width: 100%;
+  }
+  @media (min-width: 1024px) {
+    #top-header .header-inner {
+      margin-left: 280px;
+      width: calc(100% - 280px);
+      padding-right: 24px;
+    }
+  }
+  #top-header .header-brand-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    flex: 1;
+  }
+  #top-header .header-nav {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  @media (min-width: 1024px) {
+    #top-header .header-nav { display: flex; }
+  }
+  #top-header .header-nav a {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  #top-header .header-nav a.is-active {
+    color: #1d4ed8;
+    background: #eff6ff;
+    font-weight: 600;
+  }
+  #top-header .header-nav a:not(.is-active) {
+    color: #475569;
+  }
+  #top-header .header-nav a:not(.is-active):hover {
+    background: #f1f5f9;
+    color: #1e293b;
+  }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-body-md min-h-screen antialiased">
+<!-- Universal Top Navigation -->
+<header id="top-header">
+  <div class="header-inner">
+    <div class="header-brand-nav">
+      <button class="lg:hidden p-2 rounded-lg hover:bg-slate-100 shrink-0" onclick="document.getElementById('mob-nav').classList.toggle('hidden')">
+        <span class="material-symbols-outlined text-slate-700">menu</span>
+      </button>
+      <a href="/admin" class="text-lg font-bold text-blue-700 shrink-0 hidden sm:block" style="font-family:'Plus Jakarta Sans',sans-serif">CivicLens AI</a>
+      <nav class="header-nav ml-0 lg:ml-2">
+        <a href="/admin" class="is-active">Dashboard</a>
+        <a href="/">Complaints</a>
+        <a href="/analytics">Analytics</a>
+      </nav>
+    </div>
+    <div id="header-actions">
+      <a href="/track" class="header-action header-action--track" title="Track Ticket">
+        <span class="material-symbols-outlined">confirmation_number</span>
+        <span class="hidden md:inline">Track Ticket</span>
+      </a>
+      <span id="user-badge" class="header-user-badge" title="Signed in user">
+        <span class="user-avatar" id="user-avatar">?</span>
+        <span class="user-name"></span>
+      </span>
+      <button type="button" onclick="doLogout()" class="header-action header-action--logout" title="Sign Out">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="hidden sm:inline">Sign Out</span>
+      </button>
+    </div>
+  </div>
+  <div id="mob-nav" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 shadow-lg space-y-1">
+    <a href="/admin" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50"><span class="material-symbols-outlined">dashboard_customize</span>Dashboard</a>
+    <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">edit_note</span>Complaints</a>
+    <a href="/analytics" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">leaderboard</span>Analytics</a>
+    <a href="/track" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">history</span>Track Ticket</a>
+  </div>
+</header>
+<!-- SideNavBar -->
+<nav class="hidden lg:flex flex-col fixed left-0 top-14 h-[calc(100vh-56px)] w-[280px] p-6 z-40 bg-white border-r border-slate-200">
+  <div class="flex items-center gap-3 mb-6">
+    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold">C</div>
+    <div>
+      <h1 class="font-bold text-blue-700">CivicLens Admin</h1>
+      <p class="text-sm text-slate-500">Municipal Division</p>
+    </div>
+  </div>
+  <a href="/" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-xl flex items-center justify-center gap-2 mb-6 transition-all duration-200 ease-in-out shadow-sm">
+    <span class="material-symbols-outlined">add</span> New Report
+  </a>
+  <ul class="flex-1 space-y-2">
+    <li><a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all duration-200 ease-in-out" href="/"><span class="material-symbols-outlined">edit_note</span><span>Portal</span></a></li>
+    <li><a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all duration-200 ease-in-out" href="/track"><span class="material-symbols-outlined">history</span><span>History</span></a></li>
+    <li><a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-50 text-blue-700 font-bold" href="/admin"><span class="material-symbols-outlined">dashboard_customize</span><span>Command Center</span></a></li>
+    <li><a class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all duration-200 ease-in-out" href="/analytics"><span class="material-symbols-outlined">leaderboard</span><span>Analytics</span></a></li>
+    <li><a class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-all duration-200 ease-in-out cursor-pointer" onclick="doLogout()"><span class="material-symbols-outlined">logout</span>Sign Out</a></li>
+  </ul>
+</nav>
+
+<!-- Main Content -->
+<div class="lg:ml-[280px] flex flex-col min-h-[calc(100vh-56px)]">
+  <!-- KPI Bar -->
+  <main class="flex-1 p-6 bg-slate-50 overflow-y-auto overflow-x-hidden">
+    <div id="kpi-bar" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <!-- KPI 1: Total Unassigned -->
+      <div class="kpi-card flex gap-4 p-stack-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-[0_1px_3px_rgba(37,99,235,0.05)] hover:shadow-[0_4px_12px_rgba(37,99,235,0.08)] transition-shadow duration-200">
+        <div class="kpi-icon rounded-full bg-surface-container flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined">inbox</span>
+        </div>
+        <div class="min-w-0 flex-1 flex flex-col justify-center">
+          <p class="kpi-label text-on-surface-variant">Total Unassigned</p>
+          <p id="kpi-unassigned" class="kpi-value text-on-surface mt-0.5">—</p>
+        </div>
+      </div>
+      <!-- KPI 2: Critical Severity -->
+      <div class="kpi-card flex gap-4 p-stack-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-[0_1px_3px_rgba(37,99,235,0.05)] hover:shadow-[0_4px_12px_rgba(186,26,26,0.1)] transition-shadow duration-200 relative overflow-hidden">
+        <div class="absolute inset-y-0 left-0 w-1 bg-error rounded-l-xl"></div>
+        <div class="kpi-icon rounded-full bg-error-container/30 flex items-center justify-center text-error ml-1">
+          <span class="material-symbols-outlined">warning</span>
+        </div>
+        <div class="min-w-0 flex-1 flex flex-col justify-center">
+          <p class="kpi-label text-on-surface-variant">Critical Severity</p>
+          <p id="kpi-critical" class="kpi-value text-error mt-0.5">—</p>
+        </div>
+      </div>
+      <!-- KPI 3: Mean Resolution Time -->
+      <div class="kpi-card flex gap-4 p-stack-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-[0_1px_3px_rgba(37,99,235,0.05)] hover:shadow-[0_4px_12px_rgba(37,99,235,0.08)] transition-shadow duration-200">
+        <div class="kpi-icon rounded-full bg-surface-container flex items-center justify-center text-secondary">
+          <span class="material-symbols-outlined">timer</span>
+        </div>
+        <div class="min-w-0 flex-1 flex flex-col justify-center">
+          <p class="kpi-label text-on-surface-variant">Mean Resolution Time</p>
+          <p id="kpi-mean-res" class="kpi-value text-on-surface mt-0.5">—</p>
+        </div>
+      </div>
+      <!-- KPI 4: Duplicates Flagged -->
+      <div class="kpi-card flex gap-4 p-stack-md rounded-xl border border-outline-variant bg-surface-container-lowest shadow-[0_1px_3px_rgba(37,99,235,0.05)] hover:shadow-[0_4px_12px_rgba(188,72,0,0.08)] transition-shadow duration-200 relative overflow-hidden">
+        <div class="absolute inset-y-0 left-0 w-1 bg-tertiary-container rounded-l-xl"></div>
+        <div class="kpi-icon rounded-full bg-tertiary-container/10 flex items-center justify-center text-tertiary-container ml-1">
+          <span class="material-symbols-outlined">content_copy</span>
+        </div>
+        <div class="min-w-0 flex-1 flex flex-col justify-center">
+          <p class="kpi-label text-on-surface-variant">Duplicates Flagged</p>
+          <p id="kpi-dups" class="kpi-value text-on-surface mt-0.5">—</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Split View -->
+    <div class="grid grid-cols-1 xl:grid-cols-11 gap-6 items-start">
+      <!-- Priority Queue -->
+      <div class="xl:col-span-4 bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col" style="height:800px;">
+        <div class="p-4 border-b border-slate-200 bg-white flex justify-between items-center sticky top-0">
+          <h2 class="font-bold flex items-center gap-2 text-slate-800">
+            <span class="material-symbols-outlined text-blue-600">format_list_bulleted</span> Priority Queue
+          </h2>
+          <div class="flex gap-2">
+            <select id="status-filter" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none">
+              <option value="">All Status</option>
+              <option value="Open">Open</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In_Progress">In Progress</option>
+            </select>
+          </div>
+        </div>
+        <div id="queue-list" class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-slate-50">
+          <div class="p-4 text-slate-500 text-center text-sm">Loading queue…</div>
+        </div>
+      </div>
+
+      <!-- Detail Panel -->
+      <div id="detail-panel" class="xl:col-span-7 bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col" style="height:800px;">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-500 relative"></div>
+        <div class="p-6 border-b border-slate-200 bg-white flex justify-between items-center">
+          <div>
+            <h2 id="detail-ticket" class="text-xl font-bold text-slate-800">Select a ticket</h2>
+            <p id="detail-location" class="text-sm text-slate-500"></p>
+          </div>
+        </div>
+        <div id="detail-content" class="flex-1 overflow-y-auto p-6 space-y-6">
+          <div class="h-full flex items-center justify-center">
+            <div class="text-center">
+              <span class="material-symbols-outlined text-[64px] text-slate-300">inbox</span>
+              <p class="text-slate-500 mt-3">Select a complaint from the queue to view details</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+let departments = [];
+let selectedId  = null;
+
+async function loadKPI() {
+  const data = await fetch('/api/admin/kpi').then(r=>r.json()).catch(()=>null);
+  if (!data) return;
+  document.getElementById('kpi-unassigned').textContent = data.unassigned_count ?? '—';
+  document.getElementById('kpi-critical').textContent   = data.critical_count ?? '—';
+  document.getElementById('kpi-mean-res').textContent   = data.mean_resolution_hours ? data.mean_resolution_hours.toFixed(1)+'h' : '—';
+  document.getElementById('kpi-dups').textContent       = data.duplicates_flagged ?? '—';
+}
+
+async function loadDepartments() {
+  departments = await fetch('/api/admin/departments').then(r=>r.json()).catch(()=>[]);
+}
+
+async function loadQueue() {
+  const status = document.getElementById('status-filter').value;
+  const qs     = status ? `?status=${status}` : '';
+  const data   = await fetch(`/api/admin/queue${qs}`).then(r=>r.json()).catch(()=>[]);
+  const el     = document.getElementById('queue-list');
+  if (!data.length) {
+    el.innerHTML = '<div class="p-4 text-slate-500 text-center text-sm">No complaints found.</div>';
+    return;
+  }
+  el.innerHTML = data.map(c => {
+    let priColor = '';
+    if(c.priority === 'Critical') priColor = 'bg-red-100 text-red-700 border border-red-200 text-xs px-2 py-0.5 rounded-full';
+    else if(c.priority === 'High') priColor = 'bg-orange-100 text-orange-700 border border-orange-200 text-xs px-2 py-0.5 rounded-full';
+    else if(c.priority === 'Medium') priColor = 'bg-amber-100 text-amber-700 border border-amber-200 text-xs px-2 py-0.5 rounded-full';
+    else priColor = 'bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs px-2 py-0.5 rounded-full';
+    
+    const priIcon  = {Critical:'error',High:'warning',Medium:'info',Low:'low_priority'}[c.priority]||'schedule';
+    return `<div onclick="selectComplaint(${c.id})" class="queue-item p-4 rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md cursor-pointer bg-white ${selectedId===c.id?'selected':''}" id="queue-item-${c.id}">
+      <div class="flex justify-between items-start mb-2">
+        <span class="text-sm font-bold text-blue-600">${c.ticket_number}</span>
+        <span class="${priColor} flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">${priIcon}</span>${c.priority||'—'}
+        </span>
+      </div>
+      <h3 class="font-bold text-slate-800 mb-1 truncate">${c.title}</h3>
+      <p class="text-sm text-slate-500 mb-3 truncate">${c.ai_summary||c.title}</p>
+      <div class="flex justify-between items-center text-slate-400 text-xs font-medium">
+        <span>${c.status}</span>
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span>${c.location_text||'Unknown location'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showToast(msg, type = 'success') {
+  let toast = document.getElementById('admin-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'admin-toast';
+    document.body.appendChild(toast);
+  }
+  toast.className = `fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl font-medium text-white shadow-xl transition-all duration-300 ${type==='error'?'bg-red-600':'bg-blue-600'}`;
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  toast.style.transform = 'translateY(0)';
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(8px)';
+  }, 3000);
+}
+
+async function selectComplaint(id) {
+  selectedId = id;
+  if (!departments || departments.length === 0) {
+    await loadDepartments();
+  }
+
+  const c = await fetch(`/api/admin/complaints/${id}`).then(r=>r.json()).catch(()=>null);
+  if (!c) return;
+
+  document.getElementById('detail-ticket').textContent  = c.ticket_number + ' Details';
+  document.getElementById('detail-location').textContent = c.location_text || '';
+
+  const deptOptions = departments.map(d=>`<option value="${d.id}" ${c.department_id===d.id?'selected':''}>${d.name}</option>`).join('');
+
+  document.getElementById('detail-content').innerHTML = `
+    <!-- AI Analysis -->
+    <div class="detail-section bg-gradient-to-br from-blue-50 to-indigo-50/40 border border-blue-100 rounded-xl p-5 shadow-sm hover:shadow-md transition-all">
+      <h3 class="font-bold text-blue-800 mb-4 flex items-center gap-2">
+        <span class="material-symbols-outlined">memory</span> AI Intelligence Analysis
+      </h3>
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">AI Summary</p>
+          <p class="text-slate-700 bg-white/60 p-4 rounded-xl border border-blue-100/50">${c.ai_summary||'No summary available'}</p>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Category / Priority / Status</p>
+          <div class="flex gap-2 items-center flex-wrap">
+            <span class="bg-white border border-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">${c.category||'—'}</span>
+            <span class="bg-white border border-blue-100 text-slate-700 px-3 py-1 rounded-full text-sm font-medium">${c.priority||'—'}</span>
+            <span class="bg-white border border-blue-100 text-slate-700 px-3 py-1 rounded-full text-sm font-bold">${c.status||'—'}</span>
+          </div>
+        </div>
+        ${c.department_name ? `<div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Assigned Department</p>
+          <p class="font-medium text-blue-700 bg-white/60 p-3 rounded-xl border border-blue-100/50 flex items-center gap-2">
+            <span class="material-symbols-outlined">badge</span> ${c.department_name}
+          </p>
+        </div>` : ''}
+        ${c.vision_label ? `<div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Computer Vision</p>
+          <div class="bg-white/60 p-3 rounded-xl border border-blue-100/50 flex items-center justify-between">
+            <span class="text-slate-700 font-medium">${c.vision_label}</span>
+            <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-lg text-xs font-bold">${c.vision_confidence?Math.round(c.vision_confidence*100)+'%':'—'}</span>
+          </div>
+        </div>` : ''}
+        ${c.is_duplicate_flag ? `<div>
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Duplicate Detector</p>
+          <div class="bg-orange-50/80 border border-orange-200/50 p-4 rounded-xl">
+            <div class="flex items-center gap-2 mb-3 text-orange-700">
+              <span class="material-symbols-outlined">content_copy</span>
+              <span class="font-bold">${c.duplicate_similarity_score?Math.round(c.duplicate_similarity_score*100)+'% Match':''} — Duplicate of #${c.duplicate_of_id||'?'}</span>
+            </div>
+            <button onclick="mergeDuplicate(${c.id},${c.duplicate_of_id})" class="px-4 py-2 bg-white border border-orange-300 text-orange-700 rounded-xl text-sm font-bold hover:bg-orange-50 hover:shadow-md transition-all duration-200">Merge Duplicate</button>
+          </div>
+        </div>` : ''}
+      </div>
+    </div>
+    <!-- Assignment Terminal -->
+    <div class="detail-section rounded-xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md transition-all mt-6">
+      <h3 class="font-bold text-slate-800 mb-6 flex items-center gap-2">
+        <span class="material-symbols-outlined text-blue-600">gavel</span> Assignment & Action
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Department Route</label>
+          <select id="dept-select-${c.id}" class="focus:ring-2 focus:ring-blue-500 focus:border-blue-500 rounded-lg border border-slate-300 p-2.5 w-full transition-all outline-none bg-white">${deptOptions}</select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Reassign Priority</label>
+          <select id="pri-select-${c.id}" class="focus:ring-2 focus:ring-blue-500 focus:border-blue-500 rounded-lg border border-slate-300 p-2.5 w-full transition-all outline-none bg-white">
+            <option ${c.priority==='Critical'?'selected':''}>Critical</option>
+            <option ${c.priority==='High'?'selected':''}>High</option>
+            <option ${c.priority==='Medium'?'selected':''}>Medium</option>
+            <option ${c.priority==='Low'?'selected':''}>Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-4">
+        <button id="btn-assign-${c.id}" onclick="assignComplaint(${c.id})" class="flex-1 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span class="material-symbols-outlined">send</span> ASSIGN FIELD CREW
+        </button>
+      </div>
+    </div>
+    
+    <!-- Status & Citizen Communication Terminal -->
+    <div class="detail-section rounded-xl border border-blue-200/80 bg-gradient-to-br from-blue-50/50 to-indigo-50/30 p-6 shadow-sm hover:shadow-md transition-all mt-6">
+      <h3 class="font-bold text-blue-900 mb-4 flex items-center gap-2">
+        <span class="material-symbols-outlined text-blue-600">forum</span> Update Status & Notify Guest
+      </h3>
+      <div class="mb-4">
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Select Target Status</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="status-btn-group-${c.id}">
+          <button onclick="setStatusChoice(${c.id}, 'Open')" id="st-btn-Open-${c.id}" class="status-choice-btn py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all ${c.status==='Open'?'bg-slate-700 text-white border-slate-700 shadow-sm':'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+            <span class="material-symbols-outlined text-[16px]">inbox</span> Open
+          </button>
+          <button onclick="setStatusChoice(${c.id}, 'Assigned')" id="st-btn-Assigned-${c.id}" class="status-choice-btn py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all ${c.status==='Assigned'?'bg-indigo-600 text-white border-indigo-600 shadow-sm':'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50'}">
+            <span class="material-symbols-outlined text-[16px]">assignment_ind</span> Assigned
+          </button>
+          <button onclick="setStatusChoice(${c.id}, 'In_Progress')" id="st-btn-In_Progress-${c.id}" class="status-choice-btn py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all ${c.status==='In_Progress'?'bg-blue-600 text-white border-blue-600 shadow-sm':'bg-white text-blue-700 border-blue-200 hover:bg-blue-50'}">
+            <span class="material-symbols-outlined text-[16px]">pending_actions</span> In Progress
+          </button>
+          <button onclick="setStatusChoice(${c.id}, 'Resolved')" id="st-btn-Resolved-${c.id}" class="status-choice-btn py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all ${c.status==='Resolved'?'bg-emerald-600 text-white border-emerald-600 shadow-sm':'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'}">
+            <span class="material-symbols-outlined text-[16px]">check_circle</span> Resolved
+          </button>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Officer Update / Note for Citizen</label>
+        <textarea id="admin-note-${c.id}" rows="3" class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all resize-none" placeholder="e.g. Crew dispatched to 4th Ave. Repair in progress. Estimated resolution by 4 PM.">${c.admin_notes || ''}</textarea>
+      </div>
+      <button id="btn-status-update-${c.id}" onclick="updateStatusWithNote(${c.id})" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all duration-200">
+        <span class="material-symbols-outlined">send</span> UPDATE STATUS & NOTIFY GUEST
+      </button>
+    </div>`;
+
+  // Highlight selected
+  document.querySelectorAll('.queue-item').forEach(el=>el.classList.remove('selected'));
+  const selectedEl = document.getElementById(`queue-item-${id}`);
+  if (selectedEl) selectedEl.classList.add('selected');
+
+  // Set initial selected status map for this complaint
+  selectedStatusMap[id] = c.status || 'In_Progress';
+}
+
+let selectedStatusMap = {};
+
+function setStatusChoice(id, status) {
+  selectedStatusMap[id] = status;
+  ['Open', 'Assigned', 'In_Progress', 'Resolved'].forEach(st => {
+    const btn = document.getElementById(`st-btn-${st}-${id}`);
+    if (!btn) return;
+    if (st === status) {
+      const activeCls = {
+        Open: 'bg-slate-700 text-white border-slate-700 shadow-sm',
+        Assigned: 'bg-indigo-600 text-white border-indigo-600 shadow-sm',
+        In_Progress: 'bg-blue-600 text-white border-blue-600 shadow-sm',
+        Resolved: 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+      }[st];
+      btn.className = `status-choice-btn py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all ${activeCls}`;
+    } else {
+      btn.className = 'status-choice-btn py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+    }
+  });
+}
+
+async function updateStatusWithNote(id) {
+  const note = document.getElementById(`admin-note-${id}`)?.value.trim();
+  const status = selectedStatusMap[id] || 'In_Progress';
+
+  const btn = document.getElementById(`btn-status-update-${id}`);
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Updating…'; }
+
+  try {
+    const res = await fetch(`/api/admin/complaints/${id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ new_status: status, admin_notes: note || null })
+    });
+    if (res.ok) {
+      showToast(`Status updated to "${status}" & saved for citizen!`, 'success');
+      await loadQueue();
+      await loadKPI();
+      await selectComplaint(id);
+    } else {
+      const err = await res.json();
+      showToast('Update failed: ' + (err.detail || 'Error'), 'error');
+    }
+  } catch (e) {
+    showToast('Network error: ' + e.message, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function assignComplaint(id) {
+  const deptSelect = document.getElementById(`dept-select-${id}`);
+  const deptId = deptSelect ? parseInt(deptSelect.value) : NaN;
+  const priority = document.getElementById(`pri-select-${id}`)?.value;
+
+  if (isNaN(deptId) || !deptId) {
+    showToast("Please select a valid department.", "error");
+    return;
+  }
+
+  const btn = document.getElementById(`btn-assign-${id}`);
+  if (btn) btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/admin/assign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        complaint_id: id,
+        department_id: deptId,
+        priority_override: priority || null
+      })
+    });
+
+    if (res.ok) {
+      showToast("Field crew assigned successfully!", "success");
+      await loadQueue();
+      await loadKPI();
+      await selectComplaint(id);
+    } else {
+      const err = await res.json();
+      showToast("Assignment failed: " + (err.detail || "Error"), "error");
+    }
+  } catch (e) {
+    showToast("Network error: " + e.message, "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+const STATUS_NEXT = {'Open':'Assigned','Assigned':'In_Progress','In_Progress':'Resolved'};
+async function advanceStatus(id, current) {
+  const next = STATUS_NEXT[current];
+  if (!next) { showToast('This complaint is already Resolved.', 'error'); return; }
+  try {
+    const res = await fetch(`/api/admin/complaints/${id}/status`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ new_status: next })
+    });
+    if (res.ok) {
+      showToast(`Status advanced to ${next}!`, 'success');
+      await loadQueue();
+      await loadKPI();
+      await selectComplaint(id);
+    } else {
+      const err = await res.json();
+      showToast('Status update failed: ' + (err.detail || 'Error'), 'error');
+    }
+  } catch (e) {
+    showToast('Network error: ' + e.message, 'error');
+  }
+}
+
+async function mergeDuplicate(dupId, primaryId) {
+  if (!primaryId) return;
+  try {
+    const res = await fetch('/api/admin/merge-duplicate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ primary_id: primaryId, duplicate_id: dupId })
+    });
+    if (res.ok) {
+      showToast('Duplicate ticket merged successfully!', 'success');
+      await loadQueue();
+      await loadKPI();
+      await selectComplaint(dupId);
+    } else {
+      const err = await res.json();
+      showToast('Merge failed: ' + (err.detail || 'Error'), 'error');
+    }
+  } catch (e) {
+    showToast('Network error: ' + e.message, 'error');
+  }
+}
+
+document.getElementById('status-filter').addEventListener('change', loadQueue);
+
+async function initAdmin() {
+  await loadKPI();
+  await loadDepartments();
+  await loadQueue();
+}
+initAdmin();
+setInterval(() => { loadKPI(); loadQueue(); }, 30000);
+</script>
+<script>
+async function doLogout() {
+  await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+  window.location.href = "/login";
+}
+(async function loadUser() {
+  try {
+    const r = await fetch("/api/auth/me", { credentials: "include" });
+    if (r.ok) {
+      const u = await r.json();
+      const badge = document.getElementById("user-badge");
+      if (badge) {
+        const nameEl = badge.querySelector(".user-name");
+        const avatarEl = document.getElementById("user-avatar");
+        const displayName = u.name || u.username || "User";
+        const role = u.role || "";
+        const label = role && role.toLowerCase() !== String(displayName).toLowerCase()
+          ? `${displayName} · ${role}`
+          : displayName;
+        if (nameEl) nameEl.textContent = label;
+        else badge.textContent = label;
+        if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+        badge.classList.add("is-visible");
+      }
+    }
+  } catch(e) {}
+})();
+</script>
+</body></html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CivicLens - Statistical &amp; Analytics Dashboard</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-fixed-dim": "#89ceff",
+                      "surface-container-lowest": "#ffffff",
+                      "on-tertiary-fixed-variant": "#7d2d00",
+                      "inverse-surface": "#283044",
+                      "on-primary-container": "#eeefff",
+                      "surface-container-high": "#e2e7ff",
+                      "tertiary-container": "#bc4800",
+                      "inverse-on-surface": "#eef0ff",
+                      "surface-container-highest": "#dae2fd",
+                      "on-secondary-container": "#004666",
+                      "error": "#ba1a1a",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary": "#ffffff",
+                      "outline": "#737686",
+                      "surface-container": "#eaedff",
+                      "on-secondary-fixed-variant": "#004c6e",
+                      "surface-container-low": "#f2f3ff",
+                      "tertiary": "#943700",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "tertiary-fixed": "#ffdbcd",
+                      "primary-container": "#2563eb",
+                      "on-error": "#ffffff",
+                      "secondary": "#006591",
+                      "tertiary-fixed-dim": "#ffb596",
+                      "on-error-container": "#93000a",
+                      "primary": "#004ac6",
+                      "secondary-fixed": "#c9e6ff",
+                      "on-tertiary-container": "#ffede6",
+                      "on-primary": "#ffffff",
+                      "background": "#faf8ff",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed": "#00174b",
+                      "secondary-container": "#39b8fd",
+                      "outline-variant": "#c3c6d7",
+                      "on-tertiary-fixed": "#360f00",
+                      "on-secondary-fixed": "#001e2f",
+                      "inverse-primary": "#b4c5ff",
+                      "on-background": "#131b2e",
+                      "surface": "#faf8ff",
+                      "on-primary-fixed-variant": "#003ea8",
+                      "surface-variant": "#dae2fd",
+                      "on-surface": "#131b2e",
+                      "surface-dim": "#d2d9f4",
+                      "surface-bright": "#faf8ff",
+                      "on-surface-variant": "#434655",
+                      "primary-fixed": "#dbe1ff",
+                      "surface-tint": "#0053db"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "stack-md": "16px",
+                      "stack-lg": "32px",
+                      "stack-sm": "8px",
+                      "margin": "32px",
+                      "container-max": "1280px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "body-md": ["Inter"],
+                      "headline-lg-mobile": ["Plus Jakarta Sans"],
+                      "body-sm": ["Inter"],
+                      "headline-sm": ["Plus Jakarta Sans"],
+                      "display-lg": ["Plus Jakarta Sans"],
+                      "headline-lg": ["Plus Jakarta Sans"],
+                      "body-lg": ["Inter"],
+                      "label-md": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "headline-md": ["Plus Jakarta Sans"]
+              },
+              "fontSize": {
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap');
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 w-full z-50 flex justify-between items-center px-gutter py-stack-sm bg-surface dark:bg-on-background max-w-container-max mx-auto border-b border-outline-variant shadow-sm">
+<div class="flex items-center gap-gutter">
+<div class="font-headline-md text-headline-md font-bold text-primary">CivicLens AI Portal</div>
+<nav class="hidden md:flex gap-stack-md ml-margin">
+<a class="text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors px-2 py-1 rounded scale-95 active:scale-90 duration-150" href="#">Dashboard</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors px-2 py-1 rounded scale-95 active:scale-90 duration-150" href="#">Complaints</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-bold font-label-md text-label-md hover:bg-surface-container-low transition-colors px-2 py-1 rounded scale-95 active:scale-90 duration-150" href="#">Analytics</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors px-2 py-1 rounded scale-95 active:scale-90 duration-150" href="#">AI Assistant</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-sm">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant" style="font-variation-settings: 'FILL' 0;">search</span>
+<input class="pl-10 pr-4 py-2 border border-outline-variant rounded-lg bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition-all w-64 font-body-sm text-body-sm" placeholder="Search..." type="text"/>
+</div>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">language</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">account_circle</span>
+</button>
+</div>
+</header>
+<div class="flex h-[calc(100vh-65px)]">
+<!-- SideNavBar -->
+<aside class="hidden lg:flex flex-col fixed left-0 top-[65px] h-full w-[280px] p-stack-md z-40 bg-surface-container-low border-r border-outline-variant">
+<div class="flex items-center gap-stack-md mb-margin">
+<img alt="User Profile" class="w-10 h-10 rounded-full border border-outline-variant object-cover" data-alt="A minimalist avatar graphic representing a user profile, rendered in clean, corporate geometric shapes with a professional light blue and gray color palette on a pure white background. High clarity, flat design style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQ7breSPoyZ_fzErdXTJCIXd9oGh-XdBi5Agz0z4qXuXQ16lk8afVYMnXIqQ75IkiOSoumfkPuCViATA-D3Rk0QQtKLKAYezNp-o3Y3EpxM_2ANQjJfz0uWQHdrM6LFItTJpiu-nqrX00iVm5ZBXbZoWD09ZruvYUNFn0K9ZX9a-JBmN4Yyp-POjwuUbBh6MxHyFqdXduC65htyx-q5Evn1juhYbIb4BZ754vnz5dD0PXLzbg8VtraOQ"/>
+<div>
+<div class="font-headline-sm text-headline-sm font-bold text-primary">CivicLens Admin</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Municipal Division</div>
+</div>
+</div>
+<button class="w-full bg-primary-container text-on-primary font-label-md text-label-md py-3 rounded-lg mb-stack-lg shadow-sm hover:brightness-90 transition-all flex justify-center items-center gap-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">add</span>
+                New Report
+            </button>
+<nav class="flex-1 flex flex-col gap-unit">
+<a class="flex items-center gap-stack-sm px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">edit_note</span>
+                    Portal
+                </a>
+<a class="flex items-center gap-stack-sm px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+                    History
+                </a>
+<a class="flex items-center gap-stack-sm px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">dashboard_customize</span>
+                    Command Center
+                </a>
+<a class="flex items-center gap-stack-sm px-4 py-3 rounded-lg bg-secondary-container text-on-secondary-container font-bold transition-transform translate-x-1 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">leaderboard</span>
+                    Analytics
+                </a>
+<a class="flex items-center gap-stack-sm px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">smart_toy</span>
+                    AI Chat
+                </a>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-stack-md flex flex-col gap-unit">
+<a class="flex items-center gap-stack-sm px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+                    Settings
+                </a>
+<a class="flex items-center gap-stack-sm px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help</span>
+                    Help
+                </a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 lg:ml-[280px] p-margin overflow-y-auto w-full max-w-container-max mx-auto bg-background">
+<!-- Page Header & Actions -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-stack-lg gap-stack-md">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-background">Statistical &amp; Analytics Dashboard</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Deep dive into municipal resolution metrics and distribution.</p>
+</div>
+<div class="flex flex-wrap items-center gap-stack-md">
+<div class="flex bg-surface-container-lowest border border-outline-variant rounded-lg p-1 shadow-sm">
+<button class="px-4 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-low transition-colors">Last 7 Days</button>
+<button class="px-4 py-1.5 rounded-md font-label-sm text-label-sm bg-surface-container-high text-on-surface shadow-sm font-bold">Last 30 Days</button>
+<button class="px-4 py-1.5 rounded-md font-label-sm text-label-sm text-on-surface-variant hover:bg-surface-container-low transition-colors">YTD</button>
+</div>
+<div class="flex gap-2">
+<button class="flex items-center gap-2 px-4 py-2 border border-outline-variant bg-surface-container-lowest text-on-surface rounded-lg font-label-md text-label-md shadow-sm hover:bg-surface-container-low transition-all hover:shadow-md">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 0;">download</span>
+                            CSV
+                        </button>
+<button class="flex items-center gap-2 px-4 py-2 bg-secondary text-on-secondary rounded-lg font-label-md text-label-md shadow-sm hover:brightness-90 transition-all hover:shadow-md">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 0;">picture_as_pdf</span>
+                            PDF
+                        </button>
+</div>
+</div>
+</div>
+<!-- Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-lg">
+<!-- 1. Resolution Time Metrics -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-[0_1px_3px_rgba(37,99,235,0.05)] flex flex-col hover:shadow-[0_4px_12px_rgba(37,99,235,0.08)] transition-shadow">
+<div class="border-b border-outline-variant pb-stack-sm mb-stack-md flex justify-between items-center">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">timer</span>
+                            Resolution Time Metrics
+                        </h2>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors" style="font-variation-settings: 'FILL' 0;">more_vert</span>
+</div>
+<div class="grid grid-cols-2 gap-stack-md flex-1">
+<div class="bg-surface-container-low rounded-lg p-stack-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Mean</span>
+<span class="font-headline-md text-headline-md text-primary mt-1">4.2h</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-stack-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Median</span>
+<span class="font-headline-md text-headline-md text-secondary mt-1">3.1h</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-stack-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">StdDev</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1">1.8h</span>
+</div>
+<div class="bg-surface-container-low rounded-lg p-stack-sm flex flex-col justify-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Variance</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1">3.24</span>
+</div>
+</div>
+</div>
+<!-- 2. Category Frequency Dist -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-[0_1px_3px_rgba(37,99,235,0.05)] flex flex-col hover:shadow-[0_4px_12px_rgba(37,99,235,0.08)] transition-shadow">
+<div class="border-b border-outline-variant pb-stack-sm mb-stack-md flex justify-between items-center">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">bar_chart</span>
+                            Category Frequency
+                        </h2>
+</div>
+<div class="flex-1 flex flex-col justify-center gap-4">
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-medium">Waste Management</span>
+<span class="text-primary font-bold">38%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2">
+<div class="bg-primary h-2 rounded-full" style="width: 38%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-medium">Water &amp; Drainage</span>
+<span class="text-secondary font-bold">27%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2">
+<div class="bg-secondary h-2 rounded-full" style="width: 27%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-medium">Roads</span>
+<span class="text-secondary-container font-bold text-on-surface">20%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2">
+<div class="bg-secondary-container h-2 rounded-full" style="width: 20%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1">
+<span class="text-on-surface font-medium">Electricity</span>
+<span class="text-surface-tint font-bold">15%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2">
+<div class="bg-surface-tint h-2 rounded-full" style="width: 15%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. IQR Outlier Detection -->
+<div class="bg-[#fef2f2] border border-[#fca5a5] rounded-xl p-stack-md shadow-[0_1px_3px_rgba(220,38,38,0.05)] flex flex-col hover:shadow-[0_4px_12px_rgba(220,38,38,0.1)] transition-shadow">
+<div class="border-b border-[#fca5a5] pb-stack-sm mb-stack-md flex justify-between items-center">
+<h2 class="font-headline-sm text-headline-sm text-[#991b1b] flex items-center gap-2">
+<span class="material-symbols-outlined text-[#dc2626]" style="font-variation-settings: 'FILL' 1;">warning</span>
+                            IQR Outlier Detection
+                        </h2>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div>
+<p class="font-body-md text-body-md text-[#7f1d1d] font-medium mb-2">
+                                [!] 4 Outlier Tickets Exceed Upper Fence
+                            </p>
+<p class="font-body-sm text-body-sm text-[#991b1b] opacity-80 font-mono bg-[#fee2e2] inline-block px-2 py-1 rounded">
+                                Threshold: (Q3 + 1.5 * IQR)
+                            </p>
+</div>
+<div class="mt-stack-md">
+<button class="w-full bg-[#dc2626] text-white font-label-md text-label-md py-2.5 rounded-lg shadow-sm hover:bg-[#b91c1c] transition-colors flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 0;">policy</span>
+                                [Inspect Delayed Tickets]
+                            </button>
+</div>
+</div>
+</div>
+<!-- 4. Ticket Volume Trends (Stylized CSS Chart representation) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-[0_1px_3px_rgba(37,99,235,0.05)] flex flex-col hover:shadow-[0_4px_12px_rgba(37,99,235,0.08)] transition-shadow">
+<div class="border-b border-outline-variant pb-stack-sm mb-stack-md flex justify-between items-center">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">show_chart</span>
+                            Ticket Volume Trends
+                        </h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-1 rounded">7-Day Moving Avg</span>
+</div>
+<div class="flex-1 relative min-h-[160px] flex items-end">
+<!-- Simulated Line Chart via CSS Background -->
+<div class="absolute inset-0 w-full h-full opacity-20 bg-gradient-to-t from-primary-fixed-dim to-transparent pointer-events-none rounded-b-lg"></div>
+<!-- Y-axis labels -->
+<div class="absolute left-0 top-0 bottom-0 flex flex-col justify-between font-label-sm text-label-sm text-outline h-full py-2">
+<span>100</span>
+<span>50</span>
+<span>0</span>
+</div>
+<!-- Chart Area -->
+<div class="ml-8 w-full h-[140px] relative border-l border-b border-outline-variant flex items-end justify-between px-2 pb-1">
+<!-- Simulated Data Points / Sparkline path -->
+<svg class="absolute inset-0 w-full h-full text-primary" preserveaspectratio="none" viewbox="0 0 100 100">
+<path d="M0,80 C20,70 30,90 50,40 C70,-10 80,30 100,10" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+</svg>
+<!-- X-axis labels -->
+<div class="absolute -bottom-6 left-0 w-full flex justify-between font-label-sm text-label-sm text-outline px-2">
+<span>Mon</span>
+<span>Wed</span>
+<span>Fri</span>
+<span>Sun</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

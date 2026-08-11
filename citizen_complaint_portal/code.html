@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Citizen Complaint Portal - CivicLens AI Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-fixed-dim": "#89ceff",
+                      "surface-container-lowest": "#ffffff",
+                      "on-tertiary-fixed-variant": "#7d2d00",
+                      "inverse-surface": "#283044",
+                      "on-primary-container": "#eeefff",
+                      "surface-container-high": "#e2e7ff",
+                      "tertiary-container": "#bc4800",
+                      "inverse-on-surface": "#eef0ff",
+                      "surface-container-highest": "#dae2fd",
+                      "on-secondary-container": "#004666",
+                      "error": "#ba1a1a",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary": "#ffffff",
+                      "outline": "#737686",
+                      "surface-container": "#eaedff",
+                      "on-secondary-fixed-variant": "#004c6e",
+                      "surface-container-low": "#f2f3ff",
+                      "tertiary": "#943700",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "tertiary-fixed": "#ffdbcd",
+                      "primary-container": "#2563eb",
+                      "on-error": "#ffffff",
+                      "secondary": "#006591",
+                      "tertiary-fixed-dim": "#ffb596",
+                      "on-error-container": "#93000a",
+                      "primary": "#004ac6",
+                      "secondary-fixed": "#c9e6ff",
+                      "on-tertiary-container": "#ffede6",
+                      "on-primary": "#ffffff",
+                      "background": "#faf8ff",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed": "#00174b",
+                      "secondary-container": "#39b8fd",
+                      "outline-variant": "#c3c6d7",
+                      "on-tertiary-fixed": "#360f00",
+                      "on-secondary-fixed": "#001e2f",
+                      "inverse-primary": "#b4c5ff",
+                      "on-background": "#131b2e",
+                      "surface": "#faf8ff",
+                      "on-primary-fixed-variant": "#003ea8",
+                      "surface-variant": "#dae2fd",
+                      "on-surface": "#131b2e",
+                      "surface-dim": "#d2d9f4",
+                      "surface-bright": "#faf8ff",
+                      "on-surface-variant": "#434655",
+                      "primary-fixed": "#dbe1ff",
+                      "surface-tint": "#0053db"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "stack-md": "16px",
+                      "stack-lg": "32px",
+                      "stack-sm": "8px",
+                      "margin": "32px",
+                      "container-max": "1280px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "body-md": ["Inter"],
+                      "headline-lg-mobile": ["Plus Jakarta Sans"],
+                      "body-sm": ["Inter"],
+                      "headline-sm": ["Plus Jakarta Sans"],
+                      "display-lg": ["Plus Jakarta Sans"],
+                      "headline-lg": ["Plus Jakarta Sans"],
+                      "body-lg": ["Inter"],
+                      "label-md": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "headline-md": ["Plus Jakarta Sans"]
+              },
+              "fontSize": {
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .ai-pulse-border {
+            animation: pulse-border 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(37, 99, 235, 0.2); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+            50% { border-color: rgba(37, 99, 235, 0.8); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen font-body-md flex flex-col items-center">
+<!-- TopNavBar -->
+<nav class="sticky top-0 w-full z-50 flex justify-between items-center px-gutter py-stack-sm bg-surface dark:bg-on-background max-w-container-max mx-auto border-b border-outline-variant dark:border-outline shadow-sm dark:shadow-none">
+<div class="flex items-center gap-gutter">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">CivicLens AI Portal</span>
+<div class="hidden md:flex gap-stack-md">
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors px-3 py-2 rounded-DEFAULT scale-95 active:scale-90 duration-150" href="#">Dashboard</a>
+<a class="font-label-md text-label-md text-primary dark:text-primary-fixed-dim border-b-2 border-primary dark:border-primary-fixed-dim pb-1 font-bold px-3 py-2 scale-95 active:scale-90 duration-150" href="#">Complaints</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors px-3 py-2 rounded-DEFAULT scale-95 active:scale-90 duration-150" href="#">Analytics</a>
+<a class="font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-container-highest transition-colors px-3 py-2 rounded-DEFAULT scale-95 active:scale-90 duration-150" href="#">AI Assistant</a>
+</div>
+</div>
+<div class="flex items-center gap-stack-sm text-primary dark:text-primary-fixed-dim">
+<div class="relative w-64 mr-4 hidden lg:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-full font-body-sm text-body-sm focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed-dim transition-all" placeholder="Search..." type="text"/>
+</div>
+<button aria-label="notifications" class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-highest rounded-full transition-colors scale-95 active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="language" class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-highest rounded-full transition-colors scale-95 active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="language">language</span>
+</button>
+<button aria-label="account_circle" class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-container-highest rounded-full transition-colors scale-95 active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="w-full max-w-container-max px-gutter py-margin mx-auto flex-1 flex flex-col gap-margin">
+<!-- Hero Section -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-lg shadow-[0_1px_3px_0_rgba(0,0,0,0.05)] text-center relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary"></div>
+<h1 class="font-display-lg text-display-lg text-on-surface mb-stack-sm md:text-[48px] text-headline-lg-mobile">Report a Community Issue in Seconds — Powered by AI.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">Describe the problem, and our AI systems will instantly categorize, route, and prioritize your concern for municipal action.</p>
+</div>
+<!-- Progress Indicator -->
+<div class="flex items-center justify-center w-full max-w-3xl mx-auto mb-stack-md">
+<!-- Step 1 (Active) -->
+<div class="flex flex-col items-center relative z-10">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md mb-2 shadow-sm">1</div>
+<span class="font-label-md text-label-md text-primary">Details</span>
+</div>
+<div class="flex-1 h-1 bg-surface-container-high mx-4 relative top-[-12px] z-0">
+<div class="h-full bg-primary w-0"></div>
+</div>
+<!-- Step 2 -->
+<div class="flex flex-col items-center relative z-10 opacity-60">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-md text-label-md mb-2">2</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Location &amp; Visuals</span>
+</div>
+<div class="flex-1 h-1 bg-surface-container-high mx-4 relative top-[-12px] z-0"></div>
+<!-- Step 3 -->
+<div class="flex flex-col items-center relative z-10 opacity-60">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-md text-label-md mb-2">3</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Review</span>
+</div>
+</div>
+<!-- Bento Grid Layout for Form -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Left Column: Primary Input & Map -->
+<div class="lg:col-span-2 flex flex-col gap-gutter">
+<!-- Step 1: Details -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-[0_1px_3px_0_rgba(0,0,0,0.05)] p-stack-md flex flex-col">
+<div class="border-b border-outline-variant pb-stack-sm mb-stack-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="description">description</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">1. Complaint Description</h2>
+</div>
+<label class="sr-only" for="complaint-desc">Complaint Description</label>
+<textarea class="w-full bg-surface-bright border border-outline-variant rounded-lg p-stack-md font-body-md text-body-md text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary-fixed-dim transition-all resize-none" id="complaint-desc" placeholder="Large water leak near the main road..." rows="5"></textarea>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2 text-right">Be as descriptive as possible for better AI routing.</p>
+</div>
+<!-- Step 2: Location & Visuals (Preview) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Media Upload -->
+<div class="bg-surface-container-lowest border border-outline-variant border-dashed rounded-xl p-stack-md flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-container-low transition-colors min-h-[200px] opacity-80 group">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary group-hover:scale-110 transition-transform mb-3">
+<span class="material-symbols-outlined text-[24px]" data-icon="photo_camera">photo_camera</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface mb-1">Drag &amp; Drop Photo or Click to Upload</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Supports JPG, PNG, MP4</p>
+</div>
+<!-- Map Placeholder -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden relative min-h-[200px] opacity-80 group cursor-pointer">
+<div class="bg-cover bg-center w-full h-full absolute inset-0 filter grayscale-[20%] group-hover:grayscale-0 transition-all duration-300" data-alt="A top-down view of a modern, stylized digital street map UI. The map features a high-key light mode aesthetic with soft pastel blues, pale grays, and pristine whites, conveying a clean and corporate look. A prominent, stylized 3D red location pin sits in the center of an intersection, casting a soft shadow on the minimal street grid below." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC_u_11TA9x2jELI3YmY5xKLg3B1RBm33YkFEejUHgrmSY-V0Kl4oYG3cxEuTbfltT0Ynyu9TdVs4U4orIhvcBkuR2rBqaCPnCehDv8TorYipVfgZSIqK43AHbcRvni6c9GDw6yiMKAT9NUiWPtKppLkiBFc_VJrX4Buv6Y_4mwhkqDo3eNWUYU3XvR4b7mp4vfM8uMbuGRfjR3OttC_qGSoKactW3u-XuqchHQKOOfwARoEq-ZuSVyYw')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/80 to-transparent flex flex-col justify-end p-stack-md">
+<div class="flex items-center gap-2 bg-surface/90 px-3 py-2 rounded-full shadow-sm w-max">
+<span class="material-symbols-outlined text-error text-[18px]" data-icon="location_on" data-weight="fill">location_on</span>
+<span class="font-label-md text-label-md text-on-surface">Pin Location</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: AI Feedback & Actions -->
+<div class="flex flex-col gap-gutter">
+<!-- Step 3: AI Pre-Analysis (Live) -->
+<div class="bg-surface-container-lowest border border-primary-fixed-dim rounded-xl p-stack-md ai-pulse-border shadow-[0_10px_20px_0_rgba(37,99,235,0.05)] relative overflow-hidden h-full flex flex-col">
+<div class="absolute -right-10 -top-10 w-32 h-32 bg-secondary-fixed-dim/20 rounded-full blur-2xl"></div>
+<div class="border-b border-outline-variant pb-stack-sm mb-stack-md flex items-center justify-between relative z-10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="auto_awesome">auto_awesome</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Real-Time AI Pre-Analysis</h2>
+</div>
+<span class="flex h-3 w-3 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-secondary"></span>
+</span>
+</div>
+<div class="flex-1 flex flex-col gap-stack-md relative z-10">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Predicted Category</span>
+<div class="flex items-center gap-2 bg-primary-fixed-dim/20 text-primary-container px-3 py-1.5 rounded-full w-max">
+<span class="material-symbols-outlined text-[16px]" data-icon="water_drop">water_drop</span>
+<span class="font-label-md text-label-md font-bold">Water &amp; Drainage</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Estimated Priority</span>
+<div class="flex items-center gap-2 bg-[#ffdbcd]/50 text-[#bc4800] px-3 py-1.5 rounded-full w-max">
+<span class="material-symbols-outlined text-[16px]" data-icon="warning">warning</span>
+<span class="font-label-md text-label-md font-bold">High</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Automated Routing</span>
+<div class="flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-full w-max border border-outline-variant">
+<span class="material-symbols-outlined text-[16px]" data-icon="route">route</span>
+<span class="font-label-md text-label-md text-on-surface">Public Works Dept</span>
+</div>
+</div>
+<div class="mt-auto pt-stack-md border-t border-outline-variant">
+<p class="font-body-sm text-body-sm text-on-surface-variant italic text-center">Analysis updates as you type details or add media.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Area -->
+<div class="flex justify-end mt-stack-md border-t border-outline-variant pt-margin">
+<button class="bg-[#2563EB] hover:bg-[#1d4ed8] text-white font-label-md text-label-md px-8 py-4 rounded-lg shadow-[0_1px_3px_0_rgba(37,99,235,0.3)] hover:shadow-[0_4px_10px_0_rgba(37,99,235,0.4)] transition-all flex items-center gap-2 scale-95 active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="send">send</span>
+                SUBMIT COMPLAINT
+            </button>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Citizen Tracking & History Dashboard - CivicLens</title>
+<meta name="description" content="Track and monitor the status of your submitted civic complaints in real time."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary-fixed-dim":"#89ceff","surface-container-lowest":"#ffffff","surface-container-high":"#e2e7ff","tertiary-container":"#bc4800","error":"#ba1a1a","outline":"#737686","surface-container":"#eaedff","surface-container-low":"#f2f3ff","primary-fixed-dim":"#b4c5ff","primary-container":"#2563eb","secondary":"#006591","primary":"#004ac6","secondary-fixed":"#c9e6ff","background":"#faf8ff","secondary-container":"#39b8fd","outline-variant":"#c3c6d7","on-background":"#131b2e","surface":"#faf8ff","on-surface":"#131b2e","surface-bright":"#faf8ff","on-surface-variant":"#434655","primary-fixed":"#dbe1ff","surface-tint":"#0053db"},"spacing":{"gutter":"24px","stack-md":"16px","stack-lg":"32px","stack-sm":"8px","margin":"32px","container-max":"1280px"}}}}
+</script>
+<style>
+  .stepper-line{width:2px;background-color:#cbd5e1;position:absolute;left:11px;top:24px;bottom:-8px;z-index:0;}
+  .stepper-node{position:relative;z-index:1;}
+  .stepper-item:last-child .stepper-line{display:none;}
+  
+  .ticket-card { transition: all 0.18s ease; }
+  .ticket-card:hover { transform: translateX(3px); }
+  .badge-anim { transition: all 0.25s ease; }
+  
+  /* Scrollbar Customization */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+  #header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 4px;
+    background: linear-gradient(180deg, #fafbff 0%, #f4f6ff 100%);
+    border: 1px solid #dae2fd;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.06);
+  }
+  #header-actions .header-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  #header-actions .header-action:active { transform: scale(0.98); }
+  #header-actions .header-action .material-symbols-outlined {
+    font-size: 17px;
+    line-height: 1;
+    font-variation-settings: 'FILL' 0, 'wght' 500;
+  }
+  #header-actions .header-action--track {
+    color: #434655;
+    background: #ffffff;
+    border: 1px solid #c3c6d7;
+    text-decoration: none;
+  }
+  #header-actions .header-action--track:hover {
+    color: #004ac6;
+    background: #ffffff;
+    border-color: #b4c5ff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.1);
+  }
+  #header-actions .header-user-badge {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    max-width: 160px;
+    padding: 0 12px 0 4px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #004ac6;
+    background: #ffffff;
+    border: 1px solid #b4c5ff;
+    box-shadow: inset 0 0 0 1px rgba(180, 197, 255, 0.35);
+  }
+  #header-actions .header-user-badge.is-visible { display: inline-flex; }
+  #header-actions .header-user-badge .user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #2563eb 0%, #004ac6 100%);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #header-actions .header-user-badge .user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #header-actions .header-action--logout {
+    color: #ba1a1a;
+    background: #ffffff;
+    border: 1px solid #ffcaca;
+  }
+  #header-actions .header-action--logout:hover {
+    background: #fff5f5;
+    border-color: #ba1a1a;
+    box-shadow: 0 2px 6px rgba(186, 26, 26, 0.12);
+  }
+</style>
+</head>
+<body class="bg-background text-on-surface font-[Inter] antialiased flex flex-col h-screen overflow-hidden">
+
+<!-- Universal Top Navigation -->
+<header class="sticky top-0 w-full z-50 bg-white border-b border-slate-200 shadow-sm flex-shrink-0">
+  <div class="flex justify-between items-center px-6 h-14 max-w-[1680px] mx-auto">
+    <div class="flex items-center gap-4">
+      <button class="lg:hidden p-2 rounded-lg hover:bg-slate-100 transition-colors" onclick="document.getElementById('mob-nav').classList.toggle('hidden')">
+        <span class="material-symbols-outlined text-slate-700">menu</span>
+      </button>
+      <a href="/track" class="text-xl font-bold text-blue-700" style="font-family:'Plus Jakarta Sans',sans-serif">CivicLens AI</a>
+      <nav class="hidden lg:flex items-center gap-1 ml-4">
+        <a href="/admin" class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition-colors">Dashboard</a>
+        <a href="/" class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition-colors">Complaints</a>
+        <a href="/track" class="px-3 py-2 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50">Tracking</a>
+        <a href="/analytics" class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 transition-colors">Analytics</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="relative hidden sm:block">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+        <input id="search-input" class="pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-full text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-56 transition-all" placeholder="Search tickets…"/>
+      </div>
+      <div id="header-actions">
+        <a href="/track" class="header-action header-action--track" title="Track Ticket">
+          <span class="material-symbols-outlined">confirmation_number</span>
+          <span class="hidden md:inline">Track Ticket</span>
+        </a>
+        <span id="user-badge" class="header-user-badge" title="Signed in user">
+          <span class="user-avatar" id="user-avatar">?</span>
+          <span class="user-name"></span>
+        </span>
+        <button type="button" onclick="doLogout()" class="header-action header-action--logout" title="Sign Out">
+          <span class="material-symbols-outlined">logout</span>
+          <span class="hidden sm:inline">Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Mobile dropdown -->
+  <div id="mob-nav" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-3 shadow-lg space-y-1">
+    <a href="/admin" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">dashboard_customize</span>Dashboard</a>
+    <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">edit_note</span>Complaints</a>
+    <a href="/track" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50"><span class="material-symbols-outlined">history</span>Tracking</a>
+    <a href="/analytics" class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 hover:bg-slate-100"><span class="material-symbols-outlined">leaderboard</span>Analytics</a>
+  </div>
+</header>
+
+<!-- Main Content -->
+<div class="flex flex-1 overflow-hidden">
+
+  <main class="flex-1 overflow-y-auto p-margin bg-background">
+    <div class="max-w-container-max mx-auto h-full flex flex-col">
+      <div class="mb-stack-lg">
+        <h2 class="text-2xl font-bold text-on-surface mb-stack-sm font-[Plus_Jakarta_Sans]">Citizen Tracking & History</h2>
+        <p class="text-base text-on-surface-variant">Monitor and manage all municipal reports and service requests.</p>
+      </div>
+
+      <!-- Metrics Ribbon -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="h-full p-5 bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all border-l-4 border-l-blue-500 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600"><span class="material-symbols-outlined text-2xl">assignment</span></div>
+          <div><p class="text-xs text-slate-500 uppercase tracking-wider">Total Reports</p><p id="metric-total" class="text-2xl font-bold text-slate-800">—</p></div>
+        </div>
+        <div class="h-full p-5 bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all border-l-4 border-l-indigo-500 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600"><span class="material-symbols-outlined text-2xl">pending_actions</span></div>
+          <div><p class="text-xs text-slate-500 uppercase tracking-wider">Active In-Progress</p><p id="metric-active" class="text-2xl font-bold text-slate-800">—</p></div>
+        </div>
+        <div class="h-full p-5 bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all border-l-4 border-l-emerald-500 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600"><span class="material-symbols-outlined text-2xl">check_circle</span></div>
+          <div><p class="text-xs text-slate-500 uppercase tracking-wider">Resolved</p><p id="metric-resolved" class="text-2xl font-bold text-slate-800">—</p></div>
+        </div>
+      </div>
+
+      <!-- Split Content -->
+      <div class="grid grid-cols-1 xl:grid-cols-5 gap-6 flex-1 min-h-[500px]">
+        <!-- Ticket List (60%) -->
+        <div class="xl:col-span-3 flex flex-col gap-0 bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden flex-shrink-0 transition-all">
+          <div class="p-6 border-b border-slate-200/80 bg-white">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-xl font-bold text-slate-800 font-[Plus_Jakarta_Sans]">Your Tickets</h3>
+            </div>
+            <div class="flex gap-2 overflow-x-auto pb-1" id="status-filters">
+              <!-- Note: dynamic classes injected via JS below, but standardizing their default state -->
+              <button onclick="filterStatus('')" class="filter-btn active-filter px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 ease-in-out bg-blue-600 text-white border border-blue-600" data-status="">All Status</button>
+              <button onclick="filterStatus('Open')" class="filter-btn px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 ease-in-out border border-slate-300 text-slate-600 hover:bg-slate-100" data-status="Open">Open</button>
+              <button onclick="filterStatus('In_Progress')" class="filter-btn px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 ease-in-out border border-slate-300 text-slate-600 hover:bg-slate-100" data-status="In_Progress">In Progress</button>
+              <button onclick="filterStatus('Resolved')" class="filter-btn px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 ease-in-out border border-slate-300 text-slate-600 hover:bg-slate-100" data-status="Resolved">Resolved</button>
+            </div>
+          </div>
+          <div id="ticket-list" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4 bg-slate-50/50">
+            <div class="text-slate-500 text-center text-sm p-4">Enter a Citizen ID or search to load tickets</div>
+          </div>
+        </div>
+
+        <!-- Detail Drawer (40%) -->
+        <div id="detail-drawer" class="xl:col-span-2 bg-white border border-slate-200 rounded-2xl shadow-lg flex flex-col overflow-hidden relative transition-all">
+          <div class="p-6 border-b border-slate-200 bg-slate-50/50">
+            <h3 id="drawer-title" class="text-xl font-bold text-slate-800 font-[Plus_Jakarta_Sans]">Ticket Details</h3>
+            <p id="drawer-sub" class="text-sm text-slate-500">Select a ticket to view details</p>
+          </div>
+          <div id="drawer-content" class="flex-1 overflow-y-auto p-6 bg-white flex items-center justify-center">
+            <div class="text-center">
+              <span class="material-symbols-outlined text-[64px] text-slate-300 opacity-50">receipt_long</span>
+              <p class="text-sm text-slate-500 mt-3">No ticket selected</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+let allTickets   = [];
+let activeFilter = '';
+const STEPS      = ['Submitted','AI Triaged','Dept Assigned','Field Work','Resolved'];
+const STATUS_STEP = {'Open':1,'Assigned':2,'In_Progress':3,'Resolved':4};
+
+// Load tickets by citizen ID (URL param or search)
+const urlParams = new URLSearchParams(window.location.search);
+const citizenId = urlParams.get('citizen_id');
+
+async function loadForCitizen(id) {
+  if (!id) return;
+  const data = await fetch(`/api/complaints/citizen/${id}`).then(r=>r.json()).catch(()=>[]);
+  allTickets = data;
+  updateMetrics(data);
+  renderList(data);
+}
+
+async function searchTicket(query) {
+  if (!query) return;
+  // Try ticket number first
+  if (query.toUpperCase().startsWith('CIV-')) {
+    const data = await fetch(`/api/complaints/track/${query.toUpperCase()}`).then(r=>r.ok?r.json():null).catch(()=>null);
+    if (data) { allTickets=[data]; updateMetrics([data]); renderList([data]); renderDetail(data); }
+    return;
+  }
+  // Try citizen ID number
+  const num = parseInt(query);
+  if (!isNaN(num)) loadForCitizen(num);
+}
+
+function updateMetrics(data) {
+  document.getElementById('metric-total').textContent   = data.length;
+  document.getElementById('metric-active').textContent  = data.filter(d=>d.status==='In_Progress').length;
+  document.getElementById('metric-resolved').textContent= data.filter(d=>d.status==='Resolved').length;
+}
+
+function filterStatus(status) {
+  activeFilter = status;
+  // Update button styles
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    if(btn.dataset.status === status) {
+      btn.className = "filter-btn active-filter px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 ease-in-out bg-blue-600 text-white border border-blue-600";
+    } else {
+      btn.className = "filter-btn px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 ease-in-out border border-slate-300 text-slate-600 hover:bg-slate-100";
+    }
+  });
+
+  const filtered = status ? allTickets.filter(t=>t.status===status) : allTickets;
+  renderList(filtered);
+}
+
+function renderList(tickets) {
+  const el = document.getElementById('ticket-list');
+  if (!tickets.length) { el.innerHTML='<div class="text-slate-500 text-center text-sm p-4">No tickets found.</div>'; return; }
+  el.innerHTML = tickets.map(t => {
+    // Tailwind classes for priorities
+    const priClass = {
+      Critical: 'bg-red-100 text-red-700 border border-red-200',
+      High: 'bg-orange-100 text-orange-700 border border-orange-200',
+      Medium: 'bg-amber-100 text-amber-700 border border-amber-200',
+      Low: 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+    }[t.priority] || 'bg-slate-100 text-slate-700 border border-slate-200';
+    
+    const statusClass = t.status==='In_Progress'
+      ? 'bg-blue-100 text-blue-700 border border-blue-200'
+      : 'bg-slate-100 text-slate-700 border border-slate-200';
+
+    return `<div onclick="renderDetail(${JSON.stringify(t).replace(/"/g,'&quot;')})" class="ticket-card bg-white rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-200 transition-all duration-200 cursor-pointer p-4">
+      <div class="flex justify-between items-start mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold text-blue-700">${t.ticket_number}</span>
+          ${t.priority?`<span class="badge-anim px-2 py-0.5 rounded-full text-xs font-medium ${priClass}">${t.priority}</span>`:''}
+        </div>
+        <span class="text-sm text-slate-500">${t.created_at?t.created_at.slice(0,10):''}</span>
+      </div>
+      <h4 class="text-lg font-bold text-slate-800 mb-1 font-[Plus_Jakarta_Sans]">${t.title}</h4>
+      <div class="flex items-center justify-between mt-3">
+        <span class="text-sm text-slate-600 flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm text-slate-400">${t.category?.includes('Water')?'water_drop':t.category?.includes('Roads')?'construction':'location_city'}</span>
+          ${t.department_name||'Unassigned'}
+        </span>
+        <span class="badge-anim px-2 py-0.5 rounded-full text-xs font-medium ${statusClass}">${t.status}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDetail(t) {
+  if (typeof t === 'string') t = JSON.parse(t.replace(/&quot;/g,'"'));
+  document.getElementById('drawer-title').textContent = t.ticket_number+' Details';
+  document.getElementById('drawer-sub').textContent   = t.title;
+
+  const currentStep = STATUS_STEP[t.status] || 1;
+  const stepperHTML = STEPS.map((s,i) => {
+    const done = i < currentStep;
+    const active = i === currentStep - 1;
+    const future = i > currentStep - 1;
+    
+    // Active step node should be `bg-blue-600 text-white ring-4 ring-blue-100`
+    // Done steps `bg-emerald-500 text-white`
+    // Future steps `border-2 border-slate-300 bg-white`
+    
+    const nodeClasses = done && !active
+      ? 'bg-emerald-500 text-white'
+      : active
+        ? 'bg-blue-600 text-white ring-4 ring-blue-100'
+        : 'border-2 border-slate-300 bg-white';
+        
+    return `<div class="stepper-item relative pb-6 flex gap-4">
+      <div class="stepper-line"></div>
+      <div class="stepper-node w-6 h-6 rounded-full ${nodeClasses} flex items-center justify-center flex-shrink-0 mt-0.5 transition-all duration-200 ease-in-out">
+        ${done&&!active?'<span class="material-symbols-outlined text-[14px]">check</span>':active?'<div class="w-2 h-2 bg-white rounded-full"></div>':''}
+      </div>
+      <div class="${future?'opacity-50':''}">
+        <p class="text-sm font-medium ${active?'text-blue-700 font-bold':'text-slate-700'}">${s}</p>
+        ${active?`<p class="text-xs text-slate-500">Currently active</p>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('drawer-content').innerHTML=`
+    ${t.admin_notes ? `
+    <div class="rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50/50 p-4 shadow-sm mb-6 transition-all duration-200">
+      <div class="flex items-center gap-2 text-blue-800 font-bold text-xs uppercase tracking-wider mb-1">
+        <span class="material-symbols-outlined text-[16px] text-blue-600">support_agent</span>
+        Officer Update for Citizen
+      </div>
+      <p class="text-sm text-blue-950 font-medium">${t.admin_notes}</p>
+    </div>` : ''}
+    <div class="mb-6">
+      <h4 class="text-xs text-slate-500 mb-4 uppercase tracking-wide font-semibold">Resolution Progress</h4>
+      <div class="flex flex-col relative pl-2">${stepperHTML}</div>
+    </div>
+    <div class="rounded-xl border border-slate-200/80 shadow-sm overflow-hidden mb-6 bg-slate-50 p-4 transition-all duration-200">
+      <p class="text-xs text-slate-500 uppercase tracking-wider mb-2 font-semibold">AI Analysis</p>
+      <p class="text-sm text-slate-700">${t.ai_summary||'No AI summary available'}</p>
+      ${t.vision_label?`<div class="mt-3 flex items-center gap-2"><span class="material-symbols-outlined text-blue-600 text-[16px]">visibility</span><span class="text-sm text-slate-700">${t.vision_label}</span>${t.vision_confidence?`<span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-medium">${Math.round(t.vision_confidence*100)}%</span>`:''}</div>`:''}
+    </div>
+    <div class="pb-6">
+      <h4 class="text-xs text-slate-500 uppercase tracking-wider mb-2 font-semibold font-[Plus_Jakarta_Sans]">Location</h4>
+      <div class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-sm flex items-center gap-3 transition-all duration-200">
+        <span class="material-symbols-outlined text-red-500 text-[18px]">location_on</span>
+        <span class="text-sm text-slate-700">${t.location_text||'Location not specified'}</span>
+      </div>
+    </div>`;
+}
+
+// Search
+document.getElementById('search-input').addEventListener('keydown', function(e) {
+  if (e.key==='Enter') searchTicket(this.value.trim());
+});
+
+// Auto-load if citizen_id in URL
+if (citizenId) {
+  loadForCitizen(parseInt(citizenId));
+} else {
+  // Try loading first 30 queue tickets as fallback preview
+  fetch('/api/admin/queue?limit=30').then(r=>r.json()).then(data=>{
+    allTickets = data;
+    updateMetrics(data);
+    renderList(data);
+  }).catch(()=>{});
+}
+</script>
+<script>
+async function doLogout() {
+  await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+  window.location.href = "/login";
+}
+(async function loadUser() {
+  try {
+    const r = await fetch("/api/auth/me", { credentials: "include" });
+    if (r.ok) {
+      const u = await r.json();
+      const badge = document.getElementById("user-badge");
+      const displayName = u.name || u.username || "User";
+      if (badge) {
+        const nameEl = badge.querySelector(".user-name");
+        const avatarEl = document.getElementById("user-avatar");
+        const role = u.role || "";
+        const label = role && role.toLowerCase() !== String(displayName).toLowerCase()
+          ? `${displayName} · ${role}`
+          : displayName;
+        if (nameEl) nameEl.textContent = label;
+        if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+        badge.classList.add("is-visible");
+      }
+      if (u.role === 'citizen' && u.id && !citizenId) {
+        loadForCitizen(u.id);
+      }
+    }
+  } catch(e) {}
+})();
+</script>
+</body></html>

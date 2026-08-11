@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Citizen Complaint Portal - CivicLens AI Portal</title>
+<meta name="description" content="Submit civic complaints instantly. CivicLens AI automatically categorizes, routes, and prioritizes your community issue for municipal action."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = { darkMode:"class", theme:{ extend:{
+  "colors":{"secondary-fixed-dim":"#89ceff","surface-container-lowest":"#ffffff","on-tertiary-fixed-variant":"#7d2d00","inverse-surface":"#283044","on-primary-container":"#eeefff","surface-container-high":"#e2e7ff","tertiary-container":"#bc4800","inverse-on-surface":"#eef0ff","surface-container-highest":"#dae2fd","on-secondary-container":"#004666","error":"#ba1a1a","on-tertiary":"#ffffff","on-secondary":"#ffffff","outline":"#737686","surface-container":"#eaedff","on-secondary-fixed-variant":"#004c6e","surface-container-low":"#f2f3ff","tertiary":"#943700","primary-fixed-dim":"#b4c5ff","tertiary-fixed":"#ffdbcd","primary-container":"#2563eb","on-error":"#ffffff","secondary":"#006591","tertiary-fixed-dim":"#ffb596","on-error-container":"#93000a","primary":"#004ac6","secondary-fixed":"#c9e6ff","on-tertiary-container":"#ffede6","on-primary":"#ffffff","background":"#faf8ff","error-container":"#ffdad6","on-primary-fixed":"#00174b","secondary-container":"#39b8fd","outline-variant":"#c3c6d7","on-tertiary-fixed":"#360f00","on-secondary-fixed":"#001e2f","inverse-primary":"#b4c5ff","on-background":"#131b2e","surface":"#faf8ff","on-primary-fixed-variant":"#003ea8","surface-variant":"#dae2fd","on-surface":"#131b2e","surface-dim":"#d2d9f4","surface-bright":"#faf8ff","on-surface-variant":"#434655","primary-fixed":"#dbe1ff","surface-tint":"#0053db"},
+  "borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},
+  "spacing":{"gutter":"24px","stack-md":"16px","stack-lg":"32px","stack-sm":"8px","margin":"32px","container-max":"1280px","unit":"4px"},
+  "fontFamily":{"body-md":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"],"body-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"body-lg":["Inter"],"label-md":["Inter"],"label-sm":["Inter"],"headline-md":["Plus Jakarta Sans"]},
+  "fontSize":{"body-md":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-lg-mobile":["28px",{"lineHeight":"36px","fontWeight":"600"}],"body-sm":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"display-lg":["48px",{"lineHeight":"60px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"label-md":["14px",{"lineHeight":"20px","letterSpacing":"0.05em","fontWeight":"500"}],"label-sm":["12px",{"lineHeight":"16px","fontWeight":"500"}],"headline-md":["24px",{"lineHeight":"32px","fontWeight":"600"}]}
+}}}
+</script>
+<style>
+  .ai-pulse-border { animation: pulse-border 2s infinite cubic-bezier(0.4,0,0.6,1); }
+  @keyframes pulse-border {
+    0%,100%{ border-color:rgba(37,99,235,0.2);box-shadow:0 0 0 0 rgba(37,99,235,0); }
+    50%{ border-color:rgba(37,99,235,0.8);box-shadow:0 0 0 4px rgba(37,99,235,0.1); }
+  }
+  #submit-btn:disabled { opacity:0.6; cursor:not-allowed; }
+  .toast { position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:12px;font-weight:500;font-size:14px;transition:opacity 0.3s; }
+  .toast-success { background:#004ac6;color:#fff; }
+  .toast-error { background:#ba1a1a;color:#fff; }
+
+  /* Enhanced transitions & micro-interactions */
+  .form-input {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.15s ease;
+  }
+  .form-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    background-color: #fff;
+  }
+  .card-hover {
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .card-hover:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transform: translateY(-1px);
+  }
+  .badge-transition {
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .upload-hover:hover .upload-icon {
+    transform: scale(1.1) translateY(-2px);
+  }
+  .upload-icon { transition: transform 0.2s ease; }
+  @keyframes fade-in { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:none; } }
+  .animate-fade-in { animation: fade-in 0.4s ease; }
+
+  #top-nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid #c3c6d7;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.05);
+  }
+  #top-nav-bar .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 56px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  #top-nav-bar .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  #top-nav-bar .nav-links a.is-active {
+    color: #004ac6;
+    font-weight: 700;
+    border-bottom: 2px solid #004ac6;
+    border-radius: 0;
+    padding-bottom: 6px;
+  }
+  #top-nav-bar .nav-links a:not(.is-active) {
+    color: #434655;
+  }
+  #top-nav-bar .nav-links a:not(.is-active):hover {
+    background: #f2f3ff;
+    color: #004ac6;
+  }
+  #header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 4px;
+    background: linear-gradient(180deg, #fafbff 0%, #f4f6ff 100%);
+    border: 1px solid #dae2fd;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.06);
+  }
+  #header-actions .header-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  #header-actions .header-action:active {
+    transform: scale(0.98);
+  }
+  #header-actions .header-action .material-symbols-outlined {
+    font-size: 17px;
+    line-height: 1;
+    font-variation-settings: 'FILL' 0, 'wght' 500;
+  }
+  #header-actions .header-action--track {
+    color: #434655;
+    background: #ffffff;
+    border: 1px solid #c3c6d7;
+    text-decoration: none;
+  }
+  #header-actions .header-action--track:hover {
+    color: #004ac6;
+    background: #ffffff;
+    border-color: #b4c5ff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.1);
+  }
+  #header-actions .header-user-badge {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    max-width: 160px;
+    padding: 0 12px 0 4px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #004ac6;
+    background: #ffffff;
+    border: 1px solid #b4c5ff;
+    box-shadow: inset 0 0 0 1px rgba(180, 197, 255, 0.35);
+  }
+  #header-actions .header-user-badge.is-visible {
+    display: inline-flex;
+  }
+  #header-actions .header-user-badge .user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #2563eb 0%, #004ac6 100%);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+  #header-actions .header-user-badge .user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #header-actions .header-action--logout {
+    color: #ba1a1a;
+    background: #ffffff;
+    border: 1px solid #ffcaca;
+  }
+  #header-actions .header-action--logout:hover {
+    background: #fff5f5;
+    border-color: #ba1a1a;
+    box-shadow: 0 2px 6px rgba(186, 26, 26, 0.12);
+  }
+</style>
+</head>
+<body class="bg-background text-on-surface min-h-screen font-body-md flex flex-col items-center">
+<!-- TopNavBar -->
+<nav id="top-nav-bar">
+  <div class="nav-inner">
+    <div class="flex items-center gap-6 min-w-0">
+      <span class="font-headline-md text-headline-md font-bold text-primary shrink-0">CivicLens AI Portal</span>
+      <div class="nav-links hidden md:flex items-center gap-1">
+        <a href="/admin">Dashboard</a>
+        <a href="/" class="is-active">Complaints</a>
+        <a href="/analytics">Analytics</a>
+      </div>
+    </div>
+    <div id="header-actions">
+      <a href="/track" class="header-action header-action--track" title="Track Ticket">
+        <span class="material-symbols-outlined">confirmation_number</span>
+        <span>Track Ticket</span>
+      </a>
+      <span id="user-badge" class="header-user-badge" title="Signed in user">
+        <span class="user-avatar" id="user-avatar">?</span>
+        <span class="user-name"></span>
+      </span>
+      <button type="button" onclick="doLogout()" class="header-action header-action--logout" title="Sign Out">
+        <span class="material-symbols-outlined">logout</span>
+        <span>Sign Out</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="w-full max-w-container-max px-gutter py-margin mx-auto flex-1 flex flex-col gap-margin">
+  <!-- Hero Section -->
+  <div class="bg-gradient-to-br from-blue-50 to-indigo-50/50 border border-blue-100/80 rounded-xl p-stack-lg shadow-sm text-center relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-secondary"></div>
+    <h1 class="font-display-lg text-4xl md:text-5xl font-bold text-slate-800 leading-tight mb-stack-sm">Report a Community Issue in Seconds — Powered by AI.</h1>
+    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">Describe the problem, and our AI systems will instantly categorize, route, and prioritize your concern for municipal action.</p>
+  </div>
+
+  <!-- Bento Grid Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+    <!-- Left Column: Input -->
+    <div class="lg:col-span-2 flex flex-col gap-gutter">
+      <!-- Citizen Info -->
+      <div class="bg-surface-container-lowest rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all card-hover p-stack-md flex flex-col gap-stack-sm">
+        <div class="border-b border-outline-variant pb-stack-sm mb-stack-sm flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">person</span>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">Your Information</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1" for="citizen-name">Full Name *</label>
+            <input id="citizen-name" class="w-full bg-surface-bright border border-outline-variant rounded-lg p-3 font-body-md text-body-md focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500 transition-all form-input" placeholder="Jane Doe" type="text"/>
+          </div>
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1" for="citizen-email">Email</label>
+            <input id="citizen-email" class="w-full bg-surface-bright border border-outline-variant rounded-lg p-3 font-body-md text-body-md focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500 transition-all form-input" placeholder="jane@example.com" type="email"/>
+          </div>
+          <div>
+            <label class="block font-label-sm text-label-sm text-on-surface-variant mb-1" for="citizen-phone">Phone</label>
+            <input id="citizen-phone" class="w-full bg-surface-bright border border-outline-variant rounded-lg p-3 font-body-md text-body-md focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500 transition-all form-input" placeholder="+1-555-0100" type="tel"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complaint Details -->
+      <div class="bg-surface-container-lowest rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all card-hover p-stack-md flex flex-col">
+        <div class="border-b border-outline-variant pb-stack-sm mb-stack-sm flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">description</span>
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">1. Complaint Description</h2>
+        </div>
+        <label class="sr-only" for="complaint-title">Complaint Title</label>
+        <input id="complaint-title" class="w-full bg-surface-bright border border-outline-variant rounded-lg p-3 font-body-md text-body-md focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500 transition-all mb-3 form-input" placeholder="Brief title (e.g. Water Leak on Main St.)" type="text"/>
+        <label class="sr-only" for="complaint-desc">Complaint Description</label>
+        <textarea id="complaint-desc" class="w-full bg-surface-bright border border-outline-variant rounded-lg p-stack-md font-body-md text-body-md text-on-surface focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500 transition-all resize-none form-input" placeholder="Large water leak near the main road..." rows="5"></textarea>
+        <p class="font-label-sm text-label-sm text-on-surface-variant mt-2 text-right">Be as descriptive as possible for better AI routing.</p>
+      </div>
+
+      <!-- Location & Media -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Media Upload -->
+        <div id="upload-area" class="bg-surface-container-lowest border border-dashed border-slate-200/80 rounded-xl p-stack-md flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-container-low transition-all min-h-[200px] group upload-hover card-hover shadow-sm hover:shadow-md">
+          <input id="photo-input" type="file" accept="image/*,video/*" class="hidden"/>
+          <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary upload-icon mb-3">
+            <span class="material-symbols-outlined text-[24px]">photo_camera</span>
+          </div>
+          <p class="font-label-md text-label-md text-on-surface mb-1">Drag & Drop Photo or Click to Upload</p>
+          <p id="upload-status" class="font-body-sm text-body-sm text-on-surface-variant">Supports JPG, PNG, MP4</p>
+        </div>
+        <!-- Location -->
+        <div class="bg-surface-container-lowest rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all card-hover p-stack-md flex flex-col gap-3">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="material-symbols-outlined text-primary text-[18px]">location_on</span>
+            <span class="font-label-md text-label-md text-on-surface">Location (Optional)</span>
+          </div>
+          <input id="location-text" class="w-full bg-surface-bright border border-outline-variant rounded-lg p-3 font-body-md text-body-md focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500 transition-all form-input" placeholder="Elm St & 4th Ave, City" type="text"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: AI Feedback -->
+    <div class="flex flex-col gap-gutter">
+      <!-- AI Pre-Analysis Panel -->
+      <div id="ai-panel" class="bg-surface-container-lowest rounded-xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all card-hover p-stack-md ai-pulse-border relative overflow-hidden flex-1 flex flex-col sticky top-[72px]">
+        <div class="absolute -right-10 -top-10 w-32 h-32 bg-secondary-fixed-dim/20 rounded-full blur-2xl"></div>
+        <div class="border-b border-outline-variant pb-stack-sm mb-stack-md flex items-center justify-between relative z-10">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">auto_awesome</span>
+            <h2 class="font-headline-sm text-headline-sm text-on-surface">Real-Time AI Pre-Analysis</h2>
+          </div>
+          <span id="ai-live-dot" class="flex h-3 w-3 relative">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-secondary"></span>
+          </span>
+        </div>
+        <div class="flex-1 flex flex-col gap-stack-md relative z-10">
+          <div class="flex flex-col gap-1">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Predicted Category</span>
+            <div id="ai-category" class="flex items-center gap-2 bg-primary-fixed-dim/20 text-primary-container px-3 py-1.5 rounded-full w-max badge-transition">
+              <span class="material-symbols-outlined text-[16px]">help_outline</span>
+              <span class="font-label-md text-label-md font-bold">Start typing…</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Estimated Priority</span>
+            <div id="ai-priority" class="flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-full w-max border border-outline-variant badge-transition">
+              <span class="material-symbols-outlined text-[16px]">schedule</span>
+              <span class="font-label-md text-label-md font-bold">—</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Automated Routing</span>
+            <div id="ai-routing" class="flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-full w-max border border-outline-variant badge-transition">
+              <span class="material-symbols-outlined text-[16px]">route</span>
+              <span class="font-label-md text-label-md text-on-surface">—</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">AI Summary</span>
+            <p id="ai-summary" class="font-body-sm text-body-sm text-on-surface-variant italic bg-surface-container-low rounded-lg p-3 border border-outline-variant min-h-[40px]">—</p>
+          </div>
+          <!-- Duplicate Warning -->
+          <div id="ai-dup-warning" class="hidden bg-tertiary-fixed/30 border border-tertiary-container/30 rounded-lg p-3">
+            <div class="flex items-center gap-2 text-tertiary-container font-label-md text-label-md font-bold mb-1">
+              <span class="material-symbols-outlined text-[16px]">content_copy</span>
+              Potential Duplicate Detected
+            </div>
+            <p id="ai-dup-text" class="font-body-sm text-body-sm text-on-surface-variant"></p>
+          </div>
+          <div class="mt-auto pt-stack-md border-t border-outline-variant">
+            <p class="font-body-sm text-body-sm text-on-surface-variant italic text-center">Analysis updates as you type.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Area -->
+  <div class="flex justify-end mt-stack-md border-t border-outline-variant pt-margin">
+    <button id="submit-btn" class="bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3.5 px-8 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-2 text-base">
+      <span class="material-symbols-outlined">send</span>
+      SUBMIT COMPLAINT
+    </button>
+  </div>
+
+  <!-- Success Banner (hidden) -->
+  <div id="success-banner" class="hidden bg-surface-container-lowest rounded-xl border border-slate-200/80 shadow-md p-stack-md mt-4 animate-fade-in card-hover">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-10 h-10 rounded-full bg-secondary-fixed-dim flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-secondary-fixed">check_circle</span>
+      </div>
+      <div>
+        <h3 class="font-headline-sm text-headline-sm text-on-surface">Complaint Submitted!</h3>
+        <p id="ticket-display" class="font-label-md text-label-md text-secondary font-bold"></p>
+      </div>
+    </div>
+    <a id="track-link" href="/track" class="inline-flex items-center gap-2 text-secondary font-label-md text-label-md">
+      <span class="material-symbols-outlined text-[16px]">open_in_new</span> Track your complaint
+    </a>
+  </div>
+</main>
+
+<script>
+// ── Severity Badge Helper ─────────────────────────────────────────────────
+function getSeverityClass(priority) {
+  switch(priority) {
+    case 'Critical': return 'bg-red-100 text-red-700 border border-red-200';
+    case 'High': return 'bg-orange-100 text-orange-700 border border-orange-200';
+    case 'Medium': return 'bg-amber-100 text-amber-700 border border-amber-200';
+    case 'Low': return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+    default: return 'bg-surface-container text-on-surface border border-outline-variant';
+  }
+}
+
+// ── AI Preview — Debounced Fetch ──────────────────────────────────────────
+let debounceTimer = null;
+const descEl       = document.getElementById('complaint-desc');
+const titleEl      = document.getElementById('complaint-title');
+const catEl        = document.getElementById('ai-category');
+const priEl        = document.getElementById('ai-priority');
+const routeEl      = document.getElementById('ai-routing');
+const summaryEl    = document.getElementById('ai-summary');
+const dupWarningEl = document.getElementById('ai-dup-warning');
+const dupTextEl    = document.getElementById('ai-dup-text');
+
+const PRIORITY_ICONS = {
+  'Critical': 'error', 'High': 'warning', 'Medium': 'info', 'Low': 'low_priority'
+};
+
+function updateAIPanel(data) {
+  catEl.innerHTML  = `<span class="material-symbols-outlined text-[16px]">category</span><span class="font-label-md text-label-md font-bold">${data.predicted_category}</span>`;
+  catEl.className  = 'flex items-center gap-2 bg-primary-fixed-dim/20 text-primary-container px-3 py-1.5 rounded-full w-max badge-transition';
+
+  const priCls  = getSeverityClass(data.predicted_priority);
+  const priIcon = PRIORITY_ICONS[data.predicted_priority] || 'schedule';
+  priEl.innerHTML = `<span class="material-symbols-outlined text-[16px]">${priIcon}</span><span class="font-label-md text-label-md font-bold">${data.predicted_priority}</span>`;
+  priEl.className = `flex items-center gap-2 ${priCls} px-3 py-1.5 rounded-full w-max badge-transition`;
+
+  routeEl.innerHTML = `<span class="material-symbols-outlined text-[16px]">route</span><span class="font-label-md text-label-md text-on-surface">${data.routing_department}</span>`;
+  routeEl.className = 'flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-full w-max border border-outline-variant badge-transition';
+
+  summaryEl.textContent = data.ai_summary || '—';
+
+  if (data.is_potential_duplicate && data.duplicate_ticket_number) {
+    dupWarningEl.classList.remove('hidden');
+    dupTextEl.textContent = `${Math.round(data.duplicate_similarity * 100)}% match with ${data.duplicate_ticket_number}`;
+  } else {
+    dupWarningEl.classList.add('hidden');
+  }
+}
+
+function fetchPreview(text) {
+  if (text.length < 10) return;
+  fetch('/api/ai/preview', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ text })
+  })
+  .then(r => r.ok ? r.json() : null)
+  .then(data => { if (data) updateAIPanel(data); })
+  .catch(() => {});
+}
+
+descEl.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => fetchPreview(descEl.value), 500);
+});
+
+// ── File Upload ──────────────────────────────────────────────────────────
+const uploadArea   = document.getElementById('upload-area');
+const photoInput   = document.getElementById('photo-input');
+const uploadStatus = document.getElementById('upload-status');
+let selectedFile   = null;
+
+uploadArea.addEventListener('click', () => photoInput.click());
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('bg-surface-container-high'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('bg-surface-container-high'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.classList.remove('bg-surface-container-high');
+  const file = e.dataTransfer.files[0];
+  if (file) { selectedFile = file; uploadStatus.textContent = `📎 ${file.name}`; }
+});
+photoInput.addEventListener('change', () => {
+  if (photoInput.files[0]) { selectedFile = photoInput.files[0]; uploadStatus.textContent = `📎 ${photoInput.files[0].name}`; }
+});
+
+// ── Complaint Submission ──────────────────────────────────────────────────
+document.getElementById('submit-btn').addEventListener('click', async () => {
+  const btn   = document.getElementById('submit-btn');
+  let title   = titleEl.value.trim();
+  const desc  = descEl.value.trim();
+  let name    = document.getElementById('citizen-name').value.trim();
+
+  if (!desc) {
+    descEl.focus();
+    descEl.classList.add('border-red-500');
+    showToast('Please enter a description for your complaint.', 'error');
+    return;
+  } else {
+    descEl.classList.remove('border-red-500');
+  }
+
+  // Auto-generate fallback title if user left title empty
+  if (!title) {
+    title = desc.length > 50 ? desc.slice(0, 47) + '...' : desc;
+    titleEl.value = title;
+  }
+
+  // Auto-default name if empty (e.g. guest mode)
+  if (!name) {
+    name = 'Anonymous Citizen';
+    document.getElementById('citizen-name').value = name;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Submitting…';
+
+  try {
+    const payload = {
+      title, description: desc,
+      citizen_name: name,
+      citizen_email: document.getElementById('citizen-email').value.trim() || null,
+      citizen_phone: document.getElementById('citizen-phone').value.trim() || null,
+      location_text: document.getElementById('location-text').value.trim() || null,
+    };
+    const res  = await fetch('/api/complaints/submit', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.detail || 'Submission failed');
+
+    // Upload image if present
+    if (selectedFile) {
+      const fd = new FormData();
+      fd.append('file', selectedFile);
+      await fetch(`/api/complaints/${data.id}/upload-image`, { method: 'POST', body: fd });
+    }
+
+    // Show success banner
+    const banner = document.getElementById('success-banner');
+    banner.classList.remove('hidden');
+    document.getElementById('ticket-display').textContent = `Ticket: ${data.ticket_number}`;
+    if (data.ai_preview) updateAIPanel(data.ai_preview);
+    showToast(`Submitted! Ticket: ${data.ticket_number}`, 'success');
+
+    // Scroll to success banner
+    banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined">send</span> SUBMIT COMPLAINT';
+  }
+});
+
+function showToast(msg, type) {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+}
+</script>
+<script>
+async function doLogout() {
+  await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+  window.location.href = "/login";
+}
+(async function loadUser() {
+  try {
+    const r = await fetch("/api/auth/me", { credentials: "include" });
+    if (r.ok) {
+      const u = await r.json();
+      const badge = document.getElementById("user-badge");
+      const displayName = u.name || u.username || "User";
+      if (badge) {
+        const nameEl = badge.querySelector(".user-name");
+        const avatarEl = document.getElementById("user-avatar");
+        if (nameEl) nameEl.textContent = displayName;
+        if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+        badge.classList.add("is-visible");
+      }
+      if (u.name && document.getElementById("citizen-name")) document.getElementById("citizen-name").value = u.name;
+      if (u.email && document.getElementById("citizen-email")) document.getElementById("citizen-email").value = u.email;
+      if (u.phone && document.getElementById("citizen-phone")) document.getElementById("citizen-phone").value = u.phone;
+    }
+  } catch(e) {}
+})();
+</script>
+</body></html>

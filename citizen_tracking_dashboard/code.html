@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Citizen Tracking &amp; History Dashboard - CivicLens</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-fixed-dim": "#89ceff",
+                      "surface-container-lowest": "#ffffff",
+                      "on-tertiary-fixed-variant": "#7d2d00",
+                      "inverse-surface": "#283044",
+                      "on-primary-container": "#eeefff",
+                      "surface-container-high": "#e2e7ff",
+                      "tertiary-container": "#bc4800",
+                      "inverse-on-surface": "#eef0ff",
+                      "surface-container-highest": "#dae2fd",
+                      "on-secondary-container": "#004666",
+                      "error": "#ba1a1a",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary": "#ffffff",
+                      "outline": "#737686",
+                      "surface-container": "#eaedff",
+                      "on-secondary-fixed-variant": "#004c6e",
+                      "surface-container-low": "#f2f3ff",
+                      "tertiary": "#943700",
+                      "primary-fixed-dim": "#b4c5ff",
+                      "tertiary-fixed": "#ffdbcd",
+                      "primary-container": "#2563eb",
+                      "on-error": "#ffffff",
+                      "secondary": "#006591",
+                      "tertiary-fixed-dim": "#ffb596",
+                      "on-error-container": "#93000a",
+                      "primary": "#004ac6",
+                      "secondary-fixed": "#c9e6ff",
+                      "on-tertiary-container": "#ffede6",
+                      "on-primary": "#ffffff",
+                      "background": "#faf8ff",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed": "#00174b",
+                      "secondary-container": "#39b8fd",
+                      "outline-variant": "#c3c6d7",
+                      "on-tertiary-fixed": "#360f00",
+                      "on-secondary-fixed": "#001e2f",
+                      "inverse-primary": "#b4c5ff",
+                      "on-background": "#131b2e",
+                      "surface": "#faf8ff",
+                      "on-primary-fixed-variant": "#003ea8",
+                      "surface-variant": "#dae2fd",
+                      "on-surface": "#131b2e",
+                      "surface-dim": "#d2d9f4",
+                      "surface-bright": "#faf8ff",
+                      "on-surface-variant": "#434655",
+                      "primary-fixed": "#dbe1ff",
+                      "surface-tint": "#0053db"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "stack-md": "16px",
+                      "stack-lg": "32px",
+                      "stack-sm": "8px",
+                      "margin": "32px",
+                      "container-max": "1280px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "body-md": ["Inter"],
+                      "headline-lg-mobile": ["Plus Jakarta Sans"],
+                      "body-sm": ["Inter"],
+                      "headline-sm": ["Plus Jakarta Sans"],
+                      "display-lg": ["Plus Jakarta Sans"],
+                      "headline-lg": ["Plus Jakarta Sans"],
+                      "body-lg": ["Inter"],
+                      "label-md": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "headline-md": ["Plus Jakarta Sans"]
+              },
+              "fontSize": {
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "600"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "60px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .severity-high { background-color: rgba(188, 72, 0, 0.1); color: #bc4800; } /* tertiary */
+        .severity-critical { background-color: rgba(186, 26, 26, 0.1); color: #ba1a1a; } /* error */
+        .severity-inprogress { background-color: rgba(0, 74, 198, 0.1); color: #004ac6; } /* primary */
+        
+        .stepper-line { width: 2px; background-color: #c3c6d7; position: absolute; left: 11px; top: 24px; bottom: -8px; z-index: 0; }
+        .stepper-node { position: relative; z-index: 1; }
+        .stepper-item:last-child .stepper-line { display: none; }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased overflow-hidden flex h-screen">
+<!-- SideNavBar Component -->
+<nav class="hidden lg:flex flex-col fixed left-0 top-0 h-full w-[280px] p-stack-md z-40 bg-surface-container-low border-r border-outline-variant">
+<div class="flex items-center gap-3 mb-stack-lg">
+<span class="material-symbols-outlined text-primary text-3xl">policy</span>
+<div>
+<h1 class="font-headline-sm text-headline-sm font-bold text-primary">CivicLens Admin</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Municipal Division</p>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary font-label-md text-label-md py-3 rounded-lg shadow-sm hover:opacity-90 transition mb-stack-lg flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">add</span>
+            New Report
+        </button>
+<ul class="flex flex-col gap-1 flex-1">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">edit_note</span>
+<span class="font-label-md text-label-md">Portal</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-secondary-container text-on-secondary-container font-bold transition-all translate-x-1" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-label-md">History</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">dashboard_customize</span>
+<span class="font-label-md text-label-md">Command Center</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="font-label-md text-label-md">Analytics</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">smart_toy</span>
+<span class="font-label-md text-label-md">AI Chat</span>
+</a>
+</li>
+</ul>
+<ul class="flex flex-col gap-1 mt-auto border-t border-outline-variant pt-stack-md">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-md text-label-md">Help</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col lg:ml-[280px] h-full overflow-hidden">
+<!-- TopNavBar Component -->
+<header class="sticky top-0 w-full z-30 flex justify-between items-center px-gutter py-stack-sm bg-surface border-b border-outline-variant shadow-sm max-w-container-max mx-auto">
+<div class="flex items-center gap-8">
+<span class="font-headline-md text-headline-md font-bold text-primary lg:hidden">CivicLens AI Portal</span>
+<nav class="hidden md:flex gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors px-2 py-1 rounded" href="#">Dashboard</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors px-2 py-1 rounded" href="#">Complaints</a>
+<a class="font-label-md text-label-md text-primary border-b-2 border-primary pb-1 font-bold" href="#">Analytics</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors px-2 py-1 rounded" href="#">AI Assistant</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-full text-body-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none w-64 transition-all" placeholder="Search portal..." type="text"/>
+</div>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors"><span class="material-symbols-outlined">notifications</span></button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors"><span class="material-symbols-outlined">language</span></button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors"><span class="material-symbols-outlined">account_circle</span></button>
+</div>
+</header>
+<!-- Main Scrollable Canvas -->
+<main class="flex-1 overflow-y-auto p-margin bg-background">
+<div class="max-w-container-max mx-auto h-full flex flex-col">
+<div class="mb-stack-lg">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-stack-sm">Citizen Tracking &amp; History</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Monitor and manage all municipal reports and service requests.</p>
+</div>
+<!-- Metrics Ribbon -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-stack-lg">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl">assignment</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total Reports Submitted</p>
+<p class="font-headline-md text-headline-md text-on-surface">12</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 rounded-full severity-inprogress flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">pending_actions</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Active In-Progress</p>
+<p class="font-headline-md text-headline-md text-on-surface">3</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-stack-md shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-secondary-fixed-dim text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">check_circle</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Resolved Issues</p>
+<p class="font-headline-md text-headline-md text-on-surface">9</p>
+</div>
+</div>
+</div>
+<!-- 60/40 Split Content -->
+<div class="flex flex-col xl:flex-row gap-gutter flex-1 min-h-[500px]">
+<!-- Left: Ticket List (60%) -->
+<div class="w-full xl:w-[60%] flex flex-col gap-stack-md bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden flex-shrink-0">
+<!-- List Header & Filters -->
+<div class="p-stack-md border-b border-outline-variant bg-surface">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Your Tickets</h3>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+<input class="pl-9 pr-4 py-1.5 bg-background border border-outline-variant rounded-lg text-body-sm focus:border-primary outline-none w-48" placeholder="Search tickets..." type="text"/>
+</div>
+</div>
+<div class="flex gap-2 overflow-x-auto pb-1 hide-scrollbar">
+<button class="px-3 py-1 rounded-full border border-primary bg-primary text-on-primary font-label-sm text-label-sm whitespace-nowrap">All Status</button>
+<button class="px-3 py-1 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm whitespace-nowrap">Open</button>
+<button class="px-3 py-1 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm whitespace-nowrap">In Progress</button>
+<button class="px-3 py-1 rounded-full border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm whitespace-nowrap">Resolved</button>
+</div>
+</div>
+<!-- Cards -->
+<div class="flex-1 overflow-y-auto p-stack-md flex flex-col gap-3 bg-surface-container-lowest">
+<!-- Ticket Card 1 (Active) -->
+<div class="border-2 border-primary bg-primary-fixed/20 rounded-xl p-4 cursor-pointer hover:shadow-md transition-shadow relative">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-primary font-bold">#CIV-8092</span>
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm severity-high">High</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Aug 8</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">Water Leak on Main St.</h4>
+<div class="flex items-center justify-between mt-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">water_drop</span> Water Dept
+                                    </span>
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm severity-inprogress">In Progress</span>
+</div>
+</div>
+<!-- Ticket Card 2 -->
+<div class="border border-outline-variant bg-surface rounded-xl p-4 cursor-pointer hover:bg-surface-container-low transition-colors">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-2">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">#CIV-8089</span>
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm severity-critical">Critical</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Aug 7</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-1">Severe Road Damage</h4>
+<div class="flex items-center justify-between mt-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">construction</span> Public Works
+                                    </span>
+<span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm border border-outline-variant text-on-surface">Open</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Ticket Detail Drawer (40%) -->
+<div class="w-full xl:w-[40%] bg-surface border border-outline-variant rounded-xl shadow-lg flex flex-col overflow-hidden relative">
+<div class="p-stack-md border-b border-outline-variant bg-surface-container-lowest">
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-md text-label-md text-primary font-bold">#CIV-8092 Details</span>
+<button class="text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined">close</span></button>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Water Leak on Main St.</h3>
+</div>
+<div class="flex-1 overflow-y-auto p-stack-md bg-surface">
+<!-- Stepper -->
+<div class="mb-stack-lg">
+<h4 class="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wide">Resolution Progress</h4>
+<div class="flex flex-col relative pl-2">
+<div class="stepper-item relative pb-6 flex gap-4">
+<div class="stepper-line"></div>
+<div class="stepper-node w-6 h-6 rounded-full bg-secondary-fixed-dim text-on-secondary-fixed flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Submitted</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Aug 8, 09:12 AM</p>
+</div>
+</div>
+<div class="stepper-item relative pb-6 flex gap-4">
+<div class="stepper-line"></div>
+<div class="stepper-node w-6 h-6 rounded-full bg-secondary-fixed-dim text-on-secondary-fixed flex items-center justify-center flex-shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">AI Triaged</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Aug 8, 09:15 AM</p>
+</div>
+</div>
+<div class="stepper-item relative pb-6 flex gap-4">
+<div class="stepper-line"></div>
+<div class="stepper-node w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0 mt-0.5 ring-4 ring-primary-fixed">
+<div class="w-2 h-2 bg-on-primary rounded-full"></div>
+</div>
+<div>
+<p class="font-label-md text-label-md text-primary font-bold">Dept Assigned</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Awaiting dispatcher confirmation.</p>
+</div>
+</div>
+<div class="stepper-item relative pb-6 flex gap-4 opacity-50">
+<div class="stepper-line"></div>
+<div class="stepper-node w-6 h-6 rounded-full border-2 border-outline flex items-center justify-center flex-shrink-0 mt-0.5 bg-surface">
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Field Work</p>
+</div>
+</div>
+<div class="stepper-item relative flex gap-4 opacity-50">
+<div class="stepper-line"></div>
+<div class="stepper-node w-6 h-6 rounded-full border-2 border-outline flex items-center justify-center flex-shrink-0 mt-0.5 bg-surface">
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">Resolved</p>
+</div>
+</div>
+</div>
+</div>
+<div class="rounded-lg border border-outline-variant overflow-hidden mb-stack-md">
+<img class="w-full h-32 object-cover" data-alt="A small detailed map thumbnail showing a specific street intersection pinpointed with a marker in a modern clean UI style map view, light mode, professional cartography" data-location="City Map" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFOAZg1F2zRoh3a6TnSrN_HdGgzh2dEI3GrhffbfXadJgxQ9dI-n0yBOWIPT7K4k4jHnf9joN-NqQoyX4iVomvw8k1eEEudz2Dxbm1xdFShyRCYW2yJnRCY9lkV1vZLT5zk9j1GxbxH7LKYDLQIZFa6P43V6tWo_SGz6Q4hUFFRJugcKOQSu4LaG5C-q4e2kSY0pQAMB3NTJSwaATkLCwhSLQo2sh_Je81if4weUMKIIvpYSFVrEFRGA"/>
+</div>
+</div>
+<div class="p-stack-md border-t border-outline-variant bg-surface-container-lowest">
+<button class="w-full py-2.5 px-4 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-opacity-90 transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                                Download Receipt (PDF)
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

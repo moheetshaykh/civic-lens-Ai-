@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicLens AI — Login</title>
+  <meta name="description" content="Sign in or create a CivicLens AI account to submit and track civic complaints, or access the admin command center." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0e1a;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.08);
+      --border-active: rgba(99,179,237,0.5);
+      --text-primary: #f0f4ff;
+      --text-secondary: #8892a4;
+      --text-muted: #5a6374;
+      --accent-blue: #4f9cf9;
+      --accent-teal: #20c997;
+      --accent-purple: #9b59b6;
+      --accent-red: #e74c3c;
+      --gradient-citizen: linear-gradient(135deg, #4f9cf9 0%, #20c997 100%);
+      --gradient-admin: linear-gradient(135deg, #9b59b6 0%, #e74c3c 100%);
+      --glow-blue: 0 0 30px rgba(79,156,249,0.2);
+      --glow-admin: 0 0 30px rgba(155,89,182,0.2);
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      height: 100%;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 40px 16px;
+      position: relative;
+    }
+
+    /* Custom Glassmorphic Scroller */
+    body::-webkit-scrollbar {
+      width: 8px;
+    }
+    body::-webkit-scrollbar-track {
+      background: rgba(10, 14, 26, 0.9);
+    }
+    body::-webkit-scrollbar-thumb {
+      background: rgba(79, 156, 249, 0.35);
+      border-radius: 4px;
+    }
+    body::-webkit-scrollbar-thumb:hover {
+      background: rgba(79, 156, 249, 0.65);
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(79,156,249,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 70%, rgba(155,89,182,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 10%, rgba(32,201,151,0.05) 0%, transparent 60%);
+      z-index: 0;
+      animation: bgShift 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgShift {
+      0% { opacity: 0.6; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.05); }
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.12;
+      animation: float 8s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { width: 400px; height: 400px; background: var(--accent-blue); top: -100px; left: -100px; animation-delay: 0s; }
+    .orb-2 { width: 300px; height: 300px; background: var(--accent-teal); bottom: -80px; right: -80px; animation-delay: 3s; }
+    .orb-3 { width: 200px; height: 200px; background: var(--accent-purple); top: 50%; left: 60%; animation-delay: 6s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      33% { transform: translateY(-20px) translateX(10px); }
+      66% { transform: translateY(10px) translateX(-10px); }
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+    }
+
+    /* Logo */
+    .logo-area {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .logo-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--gradient-citizen);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 14px;
+      box-shadow: var(--glow-blue);
+      animation: iconPulse 4s ease-in-out infinite;
+    }
+    @keyframes iconPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(79,156,249,0.3); }
+      50% { box-shadow: 0 0 40px rgba(79,156,249,0.5); }
+    }
+    .logo-area h1 {
+      font-size: 26px;
+      font-weight: 800;
+      background: var(--gradient-citizen);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+    .logo-area p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Main card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow: hidden;
+    }
+
+    /* Tab switcher */
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 16px 12px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+      letter-spacing: 0.3px;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gradient-citizen);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+    .tab-btn.active { color: var(--text-primary); }
+    .tab-btn.active::after { transform: scaleX(1); }
+    .tab-btn#tab-admin.active { color: var(--text-primary); }
+    .tab-btn#tab-admin::after { background: var(--gradient-admin); }
+
+    /* Tab content panels */
+    .panel { display: none; padding: 28px; }
+    .panel.active { display: block; }
+
+    /* Sub-tabs for citizen (Login vs Register) */
+    .sub-tabs {
+      display: flex;
+      background: rgba(255,255,255,0.04);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+    .sub-tab {
+      flex: 1;
+      padding: 8px;
+      background: none;
+      border: none;
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sub-tab.active {
+      background: rgba(79,156,249,0.15);
+      color: var(--accent-blue);
+    }
+
+    /* Forms */
+    .form { display: none; }
+    .form.active { display: block; }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input::placeholder { color: var(--text-muted); }
+    .field input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(79,156,249,0.12);
+    }
+    .field input.admin-focus:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(155,89,182,0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-citizen {
+      background: var(--gradient-citizen);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(79,156,249,0.25);
+    }
+    .btn-citizen:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(79,156,249,0.4);
+    }
+    .btn-admin {
+      background: var(--gradient-admin);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(155,89,182,0.25);
+    }
+    .btn-admin:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(155,89,182,0.4);
+    }
+    .btn:active { transform: translateY(0px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Spinner inside button */
+    .btn .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn.loading .spinner { display: inline-block; }
+    .btn.loading .btn-text { opacity: 0.7; }
+
+    /* Alert */
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+    .alert.error {
+      background: rgba(231,76,60,0.12);
+      border-color: rgba(231,76,60,0.3);
+      color: #e74c3c;
+      display: block;
+    }
+    .alert.success {
+      background: rgba(32,201,151,0.12);
+      border-color: rgba(32,201,151,0.3);
+      color: var(--accent-teal);
+      display: block;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Admin badge */
+    .admin-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(155,89,182,0.08);
+      border: 1px solid rgba(155,89,182,0.2);
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #c39bd3;
+    }
+    .admin-badge .badge-icon { font-size: 18px; }
+
+    /* Footer note */
+    .panel-footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .panel-footer a { color: var(--accent-blue); text-decoration: none; }
+    .panel-footer a:hover { text-decoration: underline; }
+
+    /* ── Terms of Service Modal ────────────────── */
+    .tos-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .tos-overlay.open { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .tos-modal {
+      background: #0d1120;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+      animation: slideUp 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+    .tos-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 28px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      flex-shrink: 0;
+    }
+    .tos-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+      background: var(--gradient-citizen);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .tos-close {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 18px;
+      width: 36px; height: 36px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .tos-close:hover { background: rgba(255,255,255,0.12); color: var(--text-primary); }
+    .tos-body {
+      overflow-y: auto;
+      padding: 24px 28px;
+      flex: 1;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+    .tos-body::-webkit-scrollbar { width: 6px; }
+    .tos-body::-webkit-scrollbar-track { background: transparent; }
+    .tos-body::-webkit-scrollbar-thumb { background: rgba(79,156,249,0.3); border-radius: 3px; }
+    .tos-body::-webkit-scrollbar-thumb:hover { background: rgba(79,156,249,0.6); }
+    .tos-section { margin-bottom: 22px; }
+    .tos-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+    .tos-section p, .tos-section li {
+      color: rgba(136,146,164,0.9);
+    }
+    .tos-section ul {
+      margin-left: 16px;
+      list-style: disc;
+    }
+    .tos-section ul li { margin-bottom: 4px; }
+    .tos-footer {
+      padding: 18px 28px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.02);
+    }
+    .tos-footer label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .tos-footer input[type=checkbox] {
+      width: 16px; height: 16px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tos-accept-btn {
+      padding: 10px 22px;
+      background: var(--gradient-citizen);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .tos-accept-btn.enabled {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .tos-accept-btn.enabled:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(79,156,249,0.4);
+    }
+
+    /* Demo credentials box */
+    .demo-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 16px;
+    }
+    .demo-box p {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .demo-box strong { color: var(--text-secondary); }
+    .demo-cred { 
+      cursor: pointer; 
+      color: var(--accent-blue); 
+      font-weight: 500;
+      font-size: 11px;
+    }
+    .demo-cred:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="page-wrapper">
+    <div class="logo-area">
+      <div class="logo-icon">🏙️</div>
+      <h1>CivicLens AI</h1>
+      <p>Municipal Complaint Management Platform</p>
+    </div>
+
+    <div class="card">
+      <!-- Top tab bar -->
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tab-citizen" onclick="switchTab('citizen')">👤 Citizen Portal</button>
+        <button class="tab-btn" id="tab-admin" onclick="switchTab('admin')">🛡️ Admin Login</button>
+      </div>
+
+      <!-- CITIZEN PANEL -->
+      <div class="panel active" id="panel-citizen">
+        <!-- Sub-tabs: Login / Register -->
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="stab-login" onclick="switchSubTab('login')">Sign In</button>
+          <button class="sub-tab" id="stab-register" onclick="switchSubTab('register')">Create Account</button>
+        </div>
+
+        <!-- CITIZEN LOGIN FORM -->
+        <form class="form active" id="form-login" onsubmit="return false;">
+          <div id="alert-login" class="alert"></div>
+          <div class="field">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" placeholder="jane@example.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <button class="btn btn-citizen" id="btn-login" onclick="loginCitizen()">
+            <span class="spinner"></span>
+            <span class="btn-text">Sign In to Portal</span>
+          </button>
+          <div class="demo-box">
+            <p>Demo account: <strong>jane@example.com</strong> / <strong>password123</strong>
+              <br/><span class="demo-cred" onclick="fillCitizenDemo()">Click to auto-fill →</span>
+            </p>
+          </div>
+        </form>
+
+        <!-- CITIZEN REGISTER FORM -->
+        <form class="form" id="form-register" onsubmit="return false;">
+          <div id="alert-register" class="alert"></div>
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" placeholder="Jane Doe" required autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" placeholder="jane@example.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="reg-phone">Phone (optional)</label>
+            <input type="tel" id="reg-phone" placeholder="+1-555-0100" autocomplete="tel" />
+          </div>
+          <div class="field">
+            <label for="reg-password">Password (min 6 chars)</label>
+            <input type="password" id="reg-password" placeholder="Choose a secure password" required autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="reg-confirm">Confirm Password</label>
+            <input type="password" id="reg-confirm" placeholder="Repeat password" required autocomplete="new-password" />
+          </div>
+          <button class="btn btn-citizen" id="btn-register" onclick="registerCitizen()">
+            <span class="spinner"></span>
+            <span class="btn-text">Create My Account</span>
+          </button>
+        </form>
+
+        <div class="panel-footer">
+          By using CivicLens AI, you agree to our <a href="#" onclick="openTos(); return false;">Terms of Service</a>.
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div class="panel" id="panel-admin">
+        <div class="admin-badge">
+          <span class="badge-icon">🔐</span>
+          <span>Restricted access — municipal operators only</span>
+        </div>
+
+        <form id="form-admin" onsubmit="return false;">
+          <div id="alert-admin" class="alert"></div>
+          <div class="field">
+            <label for="admin-username">Admin Username</label>
+            <input type="text" id="admin-username" class="admin-focus" placeholder="admin" required autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="admin-password">Password</label>
+            <input type="password" id="admin-password" class="admin-focus" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <button class="btn btn-admin" id="btn-admin-login" onclick="loginAdmin()">
+            <span class="spinner"></span>
+            <span class="btn-text">Access Command Center</span>
+          </button>
+        </form>
+
+        <div class="demo-box" style="margin-top:16px;">
+          <p>Demo admin: <strong>admin</strong> / <strong>admin123</strong>
+            <br/><span class="demo-cred" onclick="fillAdminDemo()">Click to auto-fill →</span>
+          </p>
+        </div>
+
+        <div class="panel-footer">
+          Not an admin? <a href="#" onclick="switchTab('citizen'); return false;">Return to Citizen Portal →</a>
+        </div>
+      </div>
+    </div><!-- .card -->
+  </div><!-- .page-wrapper -->
+
+  <!-- ── Terms of Service Modal ─────────────────────────────── -->
+  <div class="tos-overlay" id="tos-overlay" onclick="handleTosOverlayClick(event)">
+    <div class="tos-modal" role="dialog" aria-modal="true" aria-labelledby="tos-title">
+      <div class="tos-header">
+        <h2 id="tos-title">📋 Terms of Service</h2>
+        <button class="tos-close" onclick="closeTos()" aria-label="Close">✕</button>
+      </div>
+      <div class="tos-body">
+        <p style="color:rgba(136,146,164,0.7);font-size:12px;margin-bottom:20px;">Last updated: August 2026 · CivicLens AI Municipal Platform</p>
+
+        <div class="tos-section">
+          <h3>1. Acceptance of Terms</h3>
+          <p>By accessing or using the CivicLens AI Municipal Complaint Management Platform (&ldquo;Platform&rdquo;), you agree to be bound by these Terms of Service (&ldquo;Terms&rdquo;). If you do not agree, please do not use the Platform. These Terms apply to all citizens, municipal operators, and administrators who register or interact with the Platform.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>2. Description of Service</h3>
+          <p>CivicLens AI provides a digital interface for citizens to submit, track, and manage civic complaints such as water leaks, road damage, waste management issues, and public safety concerns. Registered users may:</p>
+          <ul>
+            <li>Submit complaints with supporting photo evidence</li>
+            <li>Track real-time status of submitted reports</li>
+            <li>Receive AI-powered analysis and priority classifications</li>
+          </ul>
+        </div>
+
+        <div class="tos-section">
+          <h3>3. User Accounts &amp; Eligibility</h3>
+          <p>To access the Platform, you must register an account with a valid email address and password. You must be at least <strong>13 years of age</strong> to create an account. You are responsible for maintaining the confidentiality of your credentials and are liable for all activity under your account. Admin accounts are restricted to authorized municipal personnel only.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>4. Acceptable Use Policy</h3>
+          <p>You agree not to misuse the Platform. Prohibited conduct includes:</p>
+          <ul>
+            <li>Submitting false, misleading, or fraudulent complaints</li>
+            <li>Uploading offensive, harmful, or illegal content</li>
+            <li>Attempting to gain unauthorized access to admin systems</li>
+            <li>Using automated bots or scripts to spam the Platform</li>
+            <li>Interfering with or disrupting Platform infrastructure</li>
+          </ul>
+        </div>
+
+        <div class="tos-section">
+          <h3>5. Data Collection &amp; Privacy</h3>
+          <p>We collect personal information (name, email, phone, location, complaint descriptions) for the sole purpose of processing civic complaints and improving municipal services. Your data is stored securely, is never sold to third parties, and may be shared with relevant municipal departments to resolve your reported issue. By registering, you consent to this data processing.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>6. AI-Generated Content</h3>
+          <p>CivicLens AI uses machine learning models to classify complaints, assign priorities, detect duplicates, and generate summaries. These classifications are <strong>automated suggestions only</strong> and may not be 100% accurate. Final decisions are always reviewed by qualified municipal operators. You acknowledge that AI analysis is provided as a convenience tool, not a guarantee of any specific government response.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>7. Image &amp; Media Uploads</h3>
+          <p>By uploading photos or media to the Platform, you grant CivicLens AI a non-exclusive, royalty-free license to use, process, and display that content for complaint resolution purposes. Do not upload images containing personally identifiable information of third parties without consent. Uploaded media may be reviewed by municipal staff.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>8. Intellectual Property</h3>
+          <p>All Platform designs, software, AI models, logos, and branding materials are the intellectual property of CivicLens AI and its municipal technology partners. You may not reproduce, distribute, or create derivative works without explicit written permission.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>9. Limitation of Liability</h3>
+          <p>CivicLens AI and its operators are not liable for any indirect, incidental, or consequential damages arising from use of the Platform, including delayed municipal responses, service outages, or data inaccuracies. The Platform is provided &ldquo;as is&rdquo; without warranties of any kind.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>10. Modifications &amp; Termination</h3>
+          <p>We reserve the right to modify these Terms at any time. Continued use of the Platform after changes constitutes acceptance of updated Terms. We may suspend or terminate accounts that violate these Terms without prior notice.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>11. Governing Law</h3>
+          <p>These Terms are governed by the laws of the jurisdiction in which the municipality operates. Any disputes shall be resolved through the applicable municipal administrative channels prior to litigation.</p>
+        </div>
+
+        <div class="tos-section">
+          <h3>12. Contact</h3>
+          <p>If you have questions about these Terms, contact the municipal digital services team at <strong>civiclens-support@municipality.gov</strong> or visit your local municipal office.</p>
+        </div>
+      </div>
+
+      <div class="tos-footer">
+        <label for="tos-agree">
+          <input type="checkbox" id="tos-agree" onchange="toggleAcceptBtn(this)"/>
+          I have read and agree to the Terms of Service
+        </label>
+        <button class="tos-accept-btn" id="tos-accept-btn" onclick="acceptTos()">Accept &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab & Sub-tab switching
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+    }
+
+    function switchSubTab(sub) {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.form').forEach(f => f.classList.remove('active'));
+      document.getElementById('stab-' + sub).classList.add('active');
+      document.getElementById('form-' + sub).classList.add('active');
+      clearAlerts();
+    }
+
+    function clearAlerts() {
+      document.querySelectorAll('.alert').forEach(a => {
+        a.className = 'alert';
+        a.textContent = '';
+      });
+    }
+
+    function showAlert(id, msg, type) {
+      const el = document.getElementById(id);
+      el.className = 'alert ' + type;
+      el.textContent = msg;
+    }
+
+    function setLoading(btnId, loading) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = loading;
+      btn.classList.toggle('loading', loading);
+    }
+
+    // Demo autofill
+    function fillCitizenDemo() {
+      document.getElementById('login-email').value = 'jane@example.com';
+      document.getElementById('login-password').value = 'password123';
+    }
+    function fillAdminDemo() {
+      document.getElementById('admin-username').value = 'admin';
+      document.getElementById('admin-password').value = 'admin123';
+    }
+
+    // === CITIZEN LOGIN ===
+    async function loginCitizen() {
+      const email = document.getElementById('login-email').value.trim();
+      const pass  = document.getElementById('login-password').value;
+      if (!email || !pass) return showAlert('alert-login', 'Please fill in all fields.', 'error');
+
+      setLoading('btn-login', true);
+      try {
+        const res = await fetch('/api/auth/login/citizen', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username_or_email: email, password: pass }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Login failed');
+        showAlert('alert-login', 'Login successful! Redirecting…', 'success');
+        setTimeout(() => { window.location.href = '/'; }, 800);
+      } catch(e) {
+        showAlert('alert-login', e.message, 'error');
+      } finally {
+        setLoading('btn-login', false);
+      }
+    }
+
+    // === CITIZEN REGISTER ===
+    async function registerCitizen() {
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const pass  = document.getElementById('reg-password').value;
+      const conf  = document.getElementById('reg-confirm').value;
+
+      if (!name || !email || !pass) return showAlert('alert-register', 'Name, email and password are required.', 'error');
+      if (pass.length < 6) return showAlert('alert-register', 'Password must be at least 6 characters.', 'error');
+      if (pass !== conf) return showAlert('alert-register', 'Passwords do not match.', 'error');
+
+      setLoading('btn-register', true);
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ name, email, password: pass, phone: phone || null }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Registration failed');
+        showAlert('alert-register', 'Account created! Signing you in…', 'success');
+
+        // Auto-login after registration
+        const lr = await fetch('/api/auth/login/citizen', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username_or_email: email, password: pass }),
+        });
+        if (lr.ok) setTimeout(() => { window.location.href = '/'; }, 800);
+      } catch(e) {
+        showAlert('alert-register', e.message, 'error');
+      } finally {
+        setLoading('btn-register', false);
+      }
+    }
+
+    // === ADMIN LOGIN ===
+    async function loginAdmin() {
+      const user = document.getElementById('admin-username').value.trim();
+      const pass = document.getElementById('admin-password').value;
+      if (!user || !pass) return showAlert('alert-admin', 'Please fill in all fields.', 'error');
+
+      setLoading('btn-admin-login', true);
+      try {
+        const res = await fetch('/api/auth/login/admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username_or_email: user, password: pass }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Admin login failed');
+        showAlert('alert-admin', 'Access granted! Redirecting…', 'success');
+        setTimeout(() => { window.location.href = '/admin'; }, 800);
+      } catch(e) {
+        showAlert('alert-admin', e.message, 'error');
+      } finally {
+        setLoading('btn-admin-login', false);
+      }
+    }
+
+    // ── Terms of Service Modal ──────────────────────────────
+    let tosAccepted = false;
+
+    function openTos() {
+      const overlay = document.getElementById('tos-overlay');
+      overlay.classList.add('open');
+      // Reset checkbox on each open
+      document.getElementById('tos-agree').checked = false;
+      document.getElementById('tos-accept-btn').classList.remove('enabled');
+      // Prevent body scroll behind overlay
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTos() {
+      document.getElementById('tos-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleTosOverlayClick(e) {
+      // Close if clicking the dark backdrop (not the modal itself)
+      if (e.target === document.getElementById('tos-overlay')) closeTos();
+    }
+
+    function toggleAcceptBtn(checkbox) {
+      const btn = document.getElementById('tos-accept-btn');
+      if (checkbox.checked) {
+        btn.classList.add('enabled');
+      } else {
+        btn.classList.remove('enabled');
+      }
+    }
+
+    function acceptTos() {
+      tosAccepted = true;
+      closeTos();
+      // Visual feedback: update footer link
+      const links = document.querySelectorAll('.panel-footer a[onclick*="openTos"]');
+      links.forEach(l => {
+        l.textContent = '✓ Terms Accepted';
+        l.style.color = '#20c997';
+        l.style.pointerEvents = 'none';
+      });
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeTos(); return; }
+      if (e.key !== 'Enter') return;
+      const overlay = document.getElementById('tos-overlay');
+      if (overlay.classList.contains('open')) return; // Let modal handle enter
+      const activePanel = document.querySelector('.panel.active');
+      if (!activePanel) return;
+      if (activePanel.id === 'panel-admin') { loginAdmin(); return; }
+      const activeForm = activePanel.querySelector('.form.active');
+      if (!activeForm) return;
+      if (activeForm.id === 'form-login') loginCitizen();
+      else if (activeForm.id === 'form-register') registerCitizen();
+    });
+  </script>
+</body>
+</html>
